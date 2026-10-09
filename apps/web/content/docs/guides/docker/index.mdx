@@ -49,18 +49,28 @@ choco install make
 
 ## Production
 
+Choose a production deployment mode with `DEPLOYMENT`:
+
+- `isolated` (default) runs PostgreSQL with the app services on a private Compose network.
+- `external` connects the app services to an existing Docker network named `global_services` and an externally managed database. Create the network before starting the stack with `docker network create global_services`, and set `DATABASE_URL` in the selected environment file to a database reachable on that network.
+
+The same mode selection applies to `production` and `staging`. Development always uses `compose.dev.yaml`.
+
 ```bash
-# Build Docker images
-ENV=production PROFILE=deploy make docker-build
+# Build and start an isolated stack
+ENV=production DEPLOYMENT=isolated PROFILE=deploy make docker-build
+ENV=production DEPLOYMENT=isolated PROFILE=deploy make docker-up
 
-# Start services
-ENV=production PROFILE=deploy make docker-up
+# Build and start services connected to external infrastructure
+ENV=production DEPLOYMENT=external PROFILE=deploy make docker-build
+ENV=production DEPLOYMENT=external PROFILE=deploy make docker-up
 
-# View logs
-ENV=production PROFILE=deploy make docker-logs
+# View logs and stop the selected stack
+ENV=production DEPLOYMENT=isolated PROFILE=deploy make docker-logs
+ENV=production DEPLOYMENT=isolated PROFILE=deploy make docker-down
 
-# Stop services
-ENV=production PROFILE=deploy make docker-down
+# Inspect the selected Compose configuration
+ENV=production DEPLOYMENT=external make docker-info
 ```
 
 ## Development
@@ -97,7 +107,7 @@ Additionally, some commands are only available at the top-level, others only at 
 
 ## Environment Variables
 
-Add app-specific environment variables in `deploy/compose/compose.prod.yaml`:
+Add app-specific environment variables in `deploy/compose/compose.prod-base.yaml`:
 
 ```yaml
 environment:
@@ -110,7 +120,7 @@ Or add to your local `.env` file. If you don't know which file a deployment is u
 ## Adding a New App
 
 1. Create `deploy/docker/<name>.Dockerfile` using the existing Dockerfiles as a template — only the `--filter` app name needs changing.
-2. Add a service block to `docker/compose/compose.prod.yaml`.
+2. Define the service in `deploy/compose/compose.prod-base.yaml`, then extend it in `compose.prod-isolated.yaml` and/or `compose.prod-external.yaml` to attach the appropriate network and dependencies.
 
 > [!NOTE]
 > That's all you really need to know, but here's some resources if you want to learn more:

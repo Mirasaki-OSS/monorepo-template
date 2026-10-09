@@ -1,0 +1,18 @@
+networks:
+  global_services:
+    external: true
+
+services:
+  server:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: server
+    networks:
+      - global_services
+
+  web:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: web
+    networks:
+      - global_services

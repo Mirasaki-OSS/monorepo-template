@@ -1,0 +1,33 @@
+include:
+  - ./compose.postgres.yaml
+
+services:
+  cli:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: cli
+    networks:
+      - my_app-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  server:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: server
+    networks:
+      - my_app-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: web
+    networks:
+      - my_app-network
+    depends_on:
+      postgres:
+        condition: service_healthy
