@@ -3,6 +3,13 @@ networks:
     external: true
 
 services:
+  cli:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: cli
+    networks:
+      - global_services
+
   server:
     extends:
       file: ./compose.prod-base.yaml
