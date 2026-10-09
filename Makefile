@@ -1,4 +1,4 @@
-.PHONY: help docker-services docker-info \
+.PHONY: help docker-services docker-profiles docker-info docker-clean \
 	docker-ps docker-up docker-down docker-build docker-logs docker-deploy \
 	docker-ps-% docker-build-% docker-up-% docker-logs-% docker-shell-%
 
@@ -51,30 +51,44 @@ endef
 # ==============================================
 help:
 	@echo ""
-	@echo "Docker CLI"
-	@echo "=========================="
-	@echo "Global:"
-	@echo "  make docker-up"
-	@echo "  make docker-down"
-	@echo "  make docker-build"
-	@echo "  make docker-logs"
-	@echo "  make docker-deploy"
+	@echo "Docker Compose commands"
+	@echo "======================="
+	@echo "Global commands operate on the Compose stack selected by PROFILE:"
+	@echo "  make docker-ps       List stack containers (including stopped by default)"
+	@echo "  make docker-up       Create and start the stack in the background"
+	@echo "  make docker-down     Stop and remove stack containers and networks"
+	@echo "  make docker-build    Build stack images"
+	@echo "  make docker-logs     Follow logs from stack services"
+	@echo "  make docker-deploy   Build, recreate, and start the stack"
+	@echo "  make docker-clean    Remove stack containers, orphans, and images"
 	@echo ""
-	@echo "Service:"
-	@echo "  make docker-build-web"
-	@echo "  make docker-up-api"
-	@echo "  make docker-logs-worker"
-	@echo "  make docker-shell-web"
+	@echo "Service commands append a Compose service name to target one service:"
+	@echo "  (docker-up may also start that service's required dependencies)"
+	@echo "  make docker-ps-web       Show the web service container"
+	@echo "  make docker-build-web    Build only the web image"
+	@echo "  make docker-up-web       Start only the web service"
+	@echo "  make docker-logs-web     Follow only the web service logs"
+	@echo "  make docker-shell-web    Open /bin/sh in the running web service"
 	@echo ""
-	@echo "Env:"
+	@echo "Configuration:"
+	@echo "  ENV selects .env.<ENV> (default: development); valid: $(VALID_ENVS)"
+	@echo "  PROFILE selects Compose services by profile (default: none)"
+	@echo "  make docker-profiles    List profiles defined in the Compose files"
+	@echo "  make docker-services    List services defined across all profiles"
+	@echo "  make docker-info        Show resolved environment and Compose settings"
 	@echo "  ENV=staging PROFILE=deploy make docker-up"
 	@echo ""
-	@echo "Args:"
+	@echo "Options:"
+	@echo "  ARGS passes extra options to the Docker Compose command"
+	@echo "  Per-command defaults (e.g. LOGS_ARGS, UP_ARGS) can be overridden"
 	@echo "  make docker-logs ARGS=\"--tail=200\""
-	@echo "  make docker-logs LOGS_ARGS=\"\" ARGS=\"--tail=200\""
 	@echo "  make docker-up-server ARGS=\"--no-deps\""
 docker-services:
-	@echo "Available services: $(COMPOSE_SERVICES)"
+	@echo "Available services:"
+	@$(COMPOSE) --profile '*' config --services
+docker-profiles:
+	@echo "Available profiles:"
+	@$(COMPOSE) config --profiles
 docker-info:
 	@echo "ENV=$(ENV)"
 	@echo "ENV_FILE=$(ENV_FILE)"
