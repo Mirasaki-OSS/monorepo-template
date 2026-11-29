@@ -1,10 +1,10 @@
 'use client';
 
-import { canAccessArea } from '@md-oss/authz';
 import {
   UserButton,
   type UserButtonProps,
-} from '@md-oss/design-system/components/auth/user/user-button';
+} from '@md-oss/auth-ui/components/auth/user/user-button';
+import { canAccessArea } from '@md-oss/authz';
 import { LayoutDashboardIcon } from 'lucide-react';
 import { authClient } from '@/lib/client/auth';
 

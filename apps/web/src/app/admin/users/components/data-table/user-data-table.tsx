@@ -1,21 +1,21 @@
+import { DataTable } from '@md-oss/admin-ui/components/data-table/data-table';
+import { DataTableFilterList } from '@md-oss/admin-ui/components/data-table/data-table-filter-list';
+import { DataTableSkeleton } from '@md-oss/admin-ui/components/data-table/data-table-skeleton';
+import { DataTableSortList } from '@md-oss/admin-ui/components/data-table/data-table-sort-list';
+import { DataTableToolbar } from '@md-oss/admin-ui/components/data-table/data-table-toolbar';
+import {
+  dataTableFeatures,
+  useDataTable,
+} from '@md-oss/admin-ui/hooks/use-data-table';
+import type { ColumnDef, Table } from '@md-oss/admin-ui/types/data-table';
 import type {
   ClientAuthContext,
   UpdateUserByIdInput,
   UserView,
 } from '@md-oss/api/types';
 import { getErrorMessage } from '@md-oss/common';
-import { DataTable } from '@md-oss/design-system/components/data-table/data-table';
-import { DataTableFilterList } from '@md-oss/design-system/components/data-table/data-table-filter-list';
-import { DataTableSkeleton } from '@md-oss/design-system/components/data-table/data-table-skeleton';
-import { DataTableSortList } from '@md-oss/design-system/components/data-table/data-table-sort-list';
-import { DataTableToolbar } from '@md-oss/design-system/components/data-table/data-table-toolbar';
 import { ConfirmationDialog } from '@md-oss/design-system/components/state/confirmation-dialog';
 import { useConfirmationStore } from '@md-oss/design-system/hooks/use-confirmation-store';
-import {
-  dataTableFeatures,
-  useDataTable,
-} from '@md-oss/design-system/hooks/use-data-table';
-import type { ColumnDef, Table } from '@md-oss/design-system/types/data-table';
 import React from 'react';
 import { toast } from 'sonner';
 import { useTRPCClient } from '@/lib/client/trpc';

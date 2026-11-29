@@ -162,12 +162,16 @@ for (const { workspacePath, pkg } of checkboxWorkspaces) {
 
 if (needsOverflowInput) {
 	const overflowDefault = overflowWorkspaces
+		.filter(({ workspacePath }) => DEFAULT_CHECKED.has(workspacePath))
 		.map(({ workspacePath }) => workspacePath)
 		.join(',');
+	const overflowOptions = overflowWorkspaces
+		.map(({ workspacePath }) => workspacePath)
+		.join(', ');
 
 	inputLines.push(
 		`      ${OVERFLOW_INPUT_KEY}:`,
-		`        description: "Additional workspaces to preserve (comma/space/newline separated)"`,
+		`        description: "Additional workspaces to preserve (comma/space/newline separated): ${overflowOptions}"`,
 		`        type: string`,
 		`        required: false`,
 		`        default: "${overflowDefault}"`
@@ -198,7 +202,7 @@ const overflowCaseLines = overflowWorkspaces.map(
 
 const overflowStepLines = needsOverflowInput
 	? [
-			`          extra="\${{ inputs.${OVERFLOW_INPUT_KEY} }}"`,
+			`          extra="$EXTRA_WORKSPACES"`,
 			`          if [[ -n "${'${extra}'}" ]]; then`,
 			`            while IFS= read -r item; do`,
 			`              [[ -z "${'${item}'}" ]] && continue`,
@@ -215,6 +219,12 @@ const preserveStep = [
 	`      - name: Build preserve list from checkbox inputs`,
 	`        id: preserve`,
 	`        shell: bash`,
+	...(needsOverflowInput
+		? [
+				`        env:`,
+				`          EXTRA_WORKSPACES: \${{ inputs.${OVERFLOW_INPUT_KEY} }}`,
+			]
+		: []),
 	`        run: |`,
 	`          list=()`,
 	...condLines,

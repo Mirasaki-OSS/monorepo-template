@@ -1,7 +1,7 @@
+import type { Table } from '@md-oss/admin-ui/types/data-table';
 import type { UserView } from '@md-oss/api/types';
 import { ActionBar } from '@md-oss/design-system/components/ui/action-bar';
 import { Button } from '@md-oss/design-system/components/ui/button';
-import type { Table } from '@md-oss/design-system/types/data-table';
 import React from 'react';
 
 export function UserTableActionBar({

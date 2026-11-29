@@ -10,7 +10,7 @@ export default function GlobalError({
   unstable_retry: () => void;
 }) {
   useEffect(() => {
-    // [DEV] Log the error to an error reporting service
+    // [DEV] TODO: Log the error to an error reporting service
     console.error(error);
   }, [error]);
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { getSortingStateParser } from '@md-oss/admin-ui/lib/parsers';
 import type {
   ClientAuthContext,
   ListUsersDefinitions,
@@ -9,7 +10,6 @@ import { HTTPErrorAlert } from '@md-oss/design-system/components/state/http-erro
 import { registerCodeBlockLanguage } from '@md-oss/design-system/components/ui/aceternity/code-block';
 import { Button } from '@md-oss/design-system/components/ui/button';
 import { generateId } from '@md-oss/design-system/lib/id';
-import { getSortingStateParser } from '@md-oss/design-system/lib/parsers';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCwIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';

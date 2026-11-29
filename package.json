@@ -35,7 +35,7 @@
 		"gen:migrations": "pnpm --filter @md-oss/db db:generate",
 		"gen:package": "turbo gen package",
 		"start": "turbo run start",
-		"test": "turbo run test",
+		"test": "turbo run test; tsx --test tests/*.test.mjs",
 		"typecheck": "turbo run typecheck",
 		"up:minor": "pnpm-update-catalogs && pnpm up -r && pnpm script:fdm",
 		"up:major": "pnpm-update-catalogs --latest && pnpm up -r --latest && pnpm script:fdm",

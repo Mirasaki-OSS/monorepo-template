@@ -1,17 +1,5 @@
 'use client';
 
-// [DEV] Admin ui for users, sessions, etc. (stack-auth inspired)
-
-// [DEV] After auth-ui, etc. - serve API spec: https://www.fumadocs.dev/docs/integrations/openapi/api-page
-// [DEV] Consider Story for ui-components: https://www.fumadocs.dev/docs/integrations/story
-
-// [DEV] Editor Component playgrounds:
-// https://playground.lexical.dev/
-// https://tiptap.dev/
-
-// [DEV] Biome-style blog: https://biomejs.dev/blog/
-// [DEV] Astro-inspired docs (best boii): https://docs.astro.build/en/tutorial/3-components/
-
 import { createHTTPErrorResponse } from '@md-oss/common';
 import { AdaptiveDialogPanel } from '@md-oss/design-system/components/adaptive/dialog';
 import {

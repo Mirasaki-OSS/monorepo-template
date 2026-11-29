@@ -1,6 +1,6 @@
 # @md-oss/email
 
-Transactional email utilities for auth and account flows using React Email templates from `@md-oss/design-system` and delivery via Resend.
+Transactional email utilities for auth and account flows using React Email templates from `@md-oss/auth-ui` and delivery via Resend.
 
 ## What This Package Provides
 

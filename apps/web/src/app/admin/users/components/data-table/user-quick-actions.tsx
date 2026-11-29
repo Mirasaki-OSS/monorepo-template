@@ -1,7 +1,7 @@
+import { validateAdvancedFilters } from '@md-oss/admin-ui/lib/data-table';
 import { Button } from '@md-oss/design-system/components/ui/button';
 import { parseAsJson, useQueryState } from 'nuqs';
 import React from 'react';
-import { validateAdvancedFilters } from '@/app/admin/components/data-table';
 
 export function QuickAdvancedUserFilters({
   authMethodOptions,

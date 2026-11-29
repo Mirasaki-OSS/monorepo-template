@@ -10,52 +10,44 @@
 		"README.md"
 	],
 	"exports": {
-		"./client": "./src/client/index.ts",
-		"./client/env": "./src/client/env.ts",
-		"./server": "./src/server/index.ts",
-		"./server/env": "./src/server/env.ts"
-	},
-	"publishConfig": {
-		"exports": {
-			"./client": {
-				"require": {
-					"types": "./dist/client/index.d.cts",
-					"default": "./dist/client/index.cjs"
-				},
-				"import": {
-					"types": "./dist/client/index.d.mts",
-					"default": "./dist/client/index.mjs"
-				}
+		"./client": {
+			"require": {
+				"types": "./dist/client/index.d.cts",
+				"default": "./dist/client/index.cjs"
 			},
-			"./client/env": {
-				"require": {
-					"types": "./dist/client/env.d.cts",
-					"default": "./dist/client/env.cjs"
-				},
-				"import": {
-					"types": "./dist/client/env.d.mts",
-					"default": "./dist/client/env.mjs"
-				}
+			"import": {
+				"types": "./dist/client/index.d.mts",
+				"default": "./dist/client/index.mjs"
+			}
+		},
+		"./client/env": {
+			"require": {
+				"types": "./dist/client/env.d.cts",
+				"default": "./dist/client/env.cjs"
 			},
-			"./server": {
-				"require": {
-					"types": "./dist/server/index.d.cts",
-					"default": "./dist/server/index.cjs"
-				},
-				"import": {
-					"types": "./dist/server/index.d.mts",
-					"default": "./dist/server/index.mjs"
-				}
+			"import": {
+				"types": "./dist/client/env.d.mts",
+				"default": "./dist/client/env.mjs"
+			}
+		},
+		"./server": {
+			"require": {
+				"types": "./dist/server/index.d.cts",
+				"default": "./dist/server/index.cjs"
 			},
-			"./server/env": {
-				"require": {
-					"types": "./dist/server/env.d.cts",
-					"default": "./dist/server/env.cjs"
-				},
-				"import": {
-					"types": "./dist/server/env.d.mts",
-					"default": "./dist/server/env.mjs"
-				}
+			"import": {
+				"types": "./dist/server/index.d.mts",
+				"default": "./dist/server/index.mjs"
+			}
+		},
+		"./server/env": {
+			"require": {
+				"types": "./dist/server/env.d.cts",
+				"default": "./dist/server/env.cjs"
+			},
+			"import": {
+				"types": "./dist/server/env.d.mts",
+				"default": "./dist/server/env.mjs"
 			}
 		}
 	},

@@ -29,17 +29,6 @@ module.exports = {
   sitemapSize: 5000,
   generateRobotsTxt: true,
   exclude: ['/admin/*'],
-  // [DEV] Localization
-  // alternateRefs: [
-  //   {
-  //     href: 'https://es.example.com',
-  //     hreflang: 'es',
-  //   },
-  //   {
-  //     href: 'https://fr.example.com',
-  //     hreflang: 'fr',
-  //   },
-  // ],
   outDir: 'src/app/(assets)',
   robotsTxtOptions: {
     includeNonIndexSitemaps: false,

@@ -6,7 +6,11 @@ const withMDX = createMDX();
 const config = {
   reactStrictMode: true,
   output: 'standalone',
-  transpilePackages: ['@md-oss/design-system'],
+  transpilePackages: [
+    '@md-oss/design-system',
+    '@md-oss/auth-ui',
+    '@md-oss/admin-ui',
+  ],
   experimental: {
     authInterrupts: true,
   },
