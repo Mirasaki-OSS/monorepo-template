@@ -81,6 +81,8 @@ The following list reflects the current component export entrypoints from this p
 - `./components/theme/switcher` - Theme switcher control component.
 - `./components/theme/toggle` - Theme toggle control component.
 
+> You can generate a custom theme [here](https://ui.shadcn.com/create), or [extend the preset we use by default](https://ui.shadcn.com/create?preset=b7BYMJZwW). After generating your theme configuration, simply copy it and paste it in a `.css` file that is loaded/imported across your app.
+
 ### UI primitives
 
 - `./components/ui/accordion` - Expand/collapse accordion.

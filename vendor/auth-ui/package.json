@@ -564,6 +564,16 @@
 				"default": "./dist/components/auth/auth.mjs"
 			}
 		},
+		"./components/auth/auth-error": {
+			"require": {
+				"types": "./dist/components/auth/auth-error.d.cts",
+				"default": "./dist/components/auth/auth-error.cjs"
+			},
+			"import": {
+				"types": "./dist/components/auth/auth-error.d.mts",
+				"default": "./dist/components/auth/auth-error.mjs"
+			}
+		},
 		"./components/auth/error-toaster": {
 			"require": {
 				"types": "./dist/components/auth/error-toaster.d.cts",
@@ -779,7 +789,8 @@
 	"scripts": {
 		"build": "pnpm exec md-oss-sync-package-exports && pnpm exec md-oss-apply-package-publish-config && NODE_OPTIONS=\"--max-old-space-size=8192\" pkgroll --minify --clean-dist --sourcemap --define.process.env.NODE_ENV='\"production\"' --define.DEBUG=false && pnpm exec md-oss-add-module-directives --from-package-exports --extensions=mjs,cjs",
 		"clean": "git clean -xdf .turbo dist node_modules tsconfig.tsbuildinfo",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"test": "tsx --test tests/*.test.ts"
 	},
 	"dependencies": {
 		"@better-auth-ui/core": "catalog:",
@@ -799,6 +810,7 @@
 		"@md-oss/scripts": "workspace:^",
 		"@types/node": "catalog:",
 		"pkgroll": "catalog:",
+		"tsx": "catalog:",
 		"typescript": "catalog:"
 	},
 	"peerDependencies": {

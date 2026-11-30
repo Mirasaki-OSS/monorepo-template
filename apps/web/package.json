@@ -9,6 +9,7 @@
     "clean": "git clean -xdf .turbo .next .source node_modules tsconfig.tsbuildinfo",
     "dev": "pnpm docs:sync && NODE_ENV=development next dev --port=3000",
     "start": "node .next/standalone/apps/web/server.js",
+    "test": "tsx --test tests/*.test.ts",
     "typecheck": "pnpm docs:sync && fumadocs-mdx && next typegen && tsc --noEmit",
     "docs:sync": "node ./scripts/materialize-external-docs.mjs",
     "docs:invariants": "node ./scripts/docs-invariants.mjs",
@@ -29,6 +30,7 @@
     "@md-oss/authz": "workspace:^",
     "@md-oss/common": "workspace:^",
     "@md-oss/design-system": "workspace:^",
+    "@md-oss/object-storage": "workspace:^",
     "@t3-oss/env-core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@trpc/client": "catalog:",
@@ -70,6 +72,7 @@
     "@types/react-syntax-highlighter": "catalog:",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:"
   }
 }

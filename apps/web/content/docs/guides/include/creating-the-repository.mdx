@@ -14,6 +14,8 @@ When your repository is created, you must run the `Prepare Template` workflow fr
 
 Open `Actions` -> `Prepare Template` -> `Run workflow`, then choose the apps, packages, and vendor libraries you want to preserve as local workspaces (packages). Anything not preserved will fall back to its current published package version when possible.
 
+Select `preserve-docs` to keep the documentation site; it automatically includes the web app and its dependencies. Select `apps-web` without `preserve-docs` to keep the web app without documentation.
+
 Finally, clone your new repository and navigate to the project directory:
 
 ```bash

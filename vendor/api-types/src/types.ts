@@ -1,7 +1,5 @@
 import type z from 'zod/v4';
 
-// [DEV] Consider Contract style for v2
-
 type InferEndpointResponse<TResponse> = TResponse extends z.ZodType
 	? z.output<TResponse>
 	: TResponse;

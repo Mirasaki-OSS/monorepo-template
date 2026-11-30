@@ -1,11 +1,18 @@
-import { getSortingStateParser } from '@md-oss/admin-ui/lib/parsers';
+import {
+	getSimpleFilterColumns,
+	getSimpleFilterState,
+	updateSimpleFilters,
+} from '@md-oss/admin-ui/lib/data-table';
+import {
+	getFiltersStateParser,
+	getSortingStateParser,
+} from '@md-oss/admin-ui/lib/parsers';
 import type {
 	RowData,
 	TableOptions,
 	TableState,
 	VisibilityState,
 } from '@md-oss/admin-ui/types/data-table';
-import { useDebouncedCallback } from '@md-oss/design-system/hooks/use-debounced-callback';
 import {
 	type ColumnFiltersState,
 	createCoreRowModel,
@@ -15,6 +22,12 @@ import {
 	createFilteredRowModel,
 	createPaginatedRowModel,
 	createSortedRowModel,
+	filterFn_arrIncludes,
+	filterFn_equals,
+	filterFn_includesString,
+	filterFn_inDateRange,
+	filterFn_inNumberRange,
+	filterFn_weakEquals,
 	type PaginationState,
 	type RowSelectionState,
 	type SortingState,
@@ -24,13 +37,10 @@ import {
 	useTable,
 } from '@tanstack/react-table';
 import {
-	parseAsArrayOf,
+	debounce,
 	parseAsInteger,
-	parseAsString,
-	type SingleParser,
 	type UseQueryStateOptions,
 	useQueryState,
-	useQueryStates,
 } from 'nuqs';
 import * as React from 'react';
 import type { ExtendedColumnSort, QueryKeys } from '../types/data-table';
@@ -40,7 +50,6 @@ const PER_PAGE_KEY = 'perPage';
 const SORT_KEY = 'sort';
 const FILTERS_KEY = 'filters';
 const JOIN_OPERATOR_KEY = 'joinOperator';
-const ARRAY_SEPARATOR = ',';
 const DEBOUNCE_MS = 300;
 const THROTTLE_MS = 50;
 
@@ -53,6 +62,14 @@ export const dataTableFeatures = tableFeatures({
 	facetedRowModel: createFacetedRowModel(),
 	facetedUniqueValues: createFacetedUniqueValues(),
 	facetedMinMaxValues: createFacetedMinMaxValues(),
+	filterFns: {
+		arrIncludes: filterFn_arrIncludes,
+		equals: filterFn_equals,
+		inDateRange: filterFn_inDateRange,
+		inNumberRange: filterFn_inNumberRange,
+		includesString: filterFn_includesString,
+		weakEquals: filterFn_weakEquals,
+	},
 });
 
 interface UseDataTableProps<TData extends RowData>
@@ -74,7 +91,6 @@ interface UseDataTableProps<TData extends RowData>
 	debounceMs?: number;
 	throttleMs?: number;
 	clearOnDefault?: boolean;
-	enableAdvancedFilter?: boolean;
 	scroll?: boolean;
 	shallow?: boolean;
 	startTransition?: React.TransitionStartFunction;
@@ -92,7 +108,6 @@ export function useDataTable<TData extends RowData>(
 		debounceMs = DEBOUNCE_MS,
 		throttleMs = THROTTLE_MS,
 		clearOnDefault = false,
-		enableAdvancedFilter = false,
 		scroll = false,
 		shallow = true,
 		startTransition,
@@ -190,97 +205,59 @@ export function useDataTable<TData extends RowData>(
 		[sorting, setSorting]
 	);
 
-	const filterableColumns = React.useMemo(() => {
-		if (enableAdvancedFilter) return [];
-
-		return columns.filter((column) => column.enableColumnFilter);
-	}, [columns, enableAdvancedFilter]);
-
-	const filterParsers = React.useMemo(() => {
-		if (enableAdvancedFilter) return {};
-
-		return filterableColumns.reduce<
-			Record<string, SingleParser<string> | SingleParser<string[]>>
-		>((acc, column) => {
-			if (column.meta?.options) {
-				acc[column.id ?? ''] = parseAsArrayOf(
-					parseAsString,
-					ARRAY_SEPARATOR
-				).withOptions(queryStateOptions);
-			} else {
-				acc[column.id ?? ''] = parseAsString.withOptions(queryStateOptions);
-			}
-			return acc;
-		}, {});
-	}, [filterableColumns, queryStateOptions, enableAdvancedFilter]);
-
-	const [filterValues, setFilterValues] = useQueryStates(filterParsers);
-
-	const debouncedSetFilterValues = useDebouncedCallback(
-		(values: typeof filterValues) => {
-			void setPage(1);
-			void setFilterValues(values);
-		},
-		debounceMs
+	const simpleColumns = React.useMemo(
+		() => getSimpleFilterColumns(columns),
+		[columns]
 	);
-
-	const initialColumnFilters: ColumnFiltersState = React.useMemo(() => {
-		if (enableAdvancedFilter) return [];
-
-		return Object.entries(filterValues).reduce<ColumnFiltersState>(
-			(filters, [key, value]) => {
-				if (value !== null) {
-					const processedValue = Array.isArray(value)
-						? value
-						: typeof value === 'string' && /[^a-zA-Z0-9]/.test(value)
-							? value.split(/[^a-zA-Z0-9]+/).filter(Boolean)
-							: [value];
-
-					filters.push({
-						id: key,
-						value: processedValue,
-					});
-				}
-				return filters;
-			},
-			[]
-		);
-	}, [filterValues, enableAdvancedFilter]);
-
-	const [columnFilters, setColumnFilters] =
-		React.useState<ColumnFiltersState>(initialColumnFilters);
+	const filterColumnIds = React.useMemo(
+		() =>
+			columns.flatMap((column) => {
+				if (!column.enableColumnFilter) return [];
+				const id =
+					column.id ??
+					('accessorKey' in column && typeof column.accessorKey === 'string'
+						? column.accessorKey
+						: undefined);
+				return id ? [id] : [];
+			}),
+		[columns]
+	);
+	const [filters, setFilters] = useQueryState(
+		filtersKey,
+		getFiltersStateParser<Record<string, unknown>>(filterColumnIds)
+			.withDefault([])
+			.withOptions({
+				history,
+				scroll,
+				shallow,
+				clearOnDefault: true,
+				limitUrlUpdates: debounce(debounceMs),
+				startTransition,
+			})
+	);
+	const { columnFilters, disabledColumnIds } = React.useMemo(
+		() => getSimpleFilterState(filters, simpleColumns),
+		[filters, simpleColumns]
+	);
 
 	const onColumnFiltersChange = React.useCallback(
 		(updaterOrValue: Updater<ColumnFiltersState>) => {
-			if (enableAdvancedFilter) return;
-
-			setColumnFilters((prev) => {
+			void setFilters((prev) => {
+				const current = getSimpleFilterState(prev, simpleColumns).columnFilters;
 				const next =
 					typeof updaterOrValue === 'function'
-						? updaterOrValue(prev)
+						? updaterOrValue(current)
 						: updaterOrValue;
-
-				const filterUpdates = next.reduce<
-					Record<string, string | string[] | null>
-				>((acc, filter) => {
-					if (filterableColumns.find((column) => column.id === filter.id)) {
-						acc[filter.id] = filter.value as string | string[];
-					}
-					return acc;
-				}, {});
-
-				for (const prevFilter of prev) {
-					if (!next.some((filter) => filter.id === prevFilter.id)) {
-						filterUpdates[prevFilter.id] = null;
-					}
-				}
-
-				debouncedSetFilterValues(filterUpdates);
-				return next;
+				return updateSimpleFilters(prev, simpleColumns, next);
 			});
+			void setPage(1);
 		},
-		[debouncedSetFilterValues, filterableColumns, enableAdvancedFilter]
+		[setFilters, setPage, simpleColumns]
 	);
+	const resetFilters = React.useCallback(() => {
+		void setFilters(null);
+		void setPage(1);
+	}, [setFilters, setPage]);
 
 	const table = useTable({
 		...tableProps,
@@ -310,6 +287,9 @@ export function useDataTable<TData extends RowData>(
 		manualFiltering: true,
 		meta: {
 			...tableProps.meta,
+			filters,
+			disabledFilterColumnIds: disabledColumnIds,
+			resetFilters,
 			queryKeys: {
 				page: pageKey,
 				perPage: perPageKey,

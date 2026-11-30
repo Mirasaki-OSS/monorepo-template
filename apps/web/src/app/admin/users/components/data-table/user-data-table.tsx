@@ -25,7 +25,7 @@ import {
   resolveRoleOptions,
 } from '../helpers';
 import { UserFormDialog } from '../user-form-dialog';
-import { QuickAdvancedUserFilters } from './user-quick-actions';
+import { QuickUserFilters } from './user-quick-actions';
 import { UserTableActionBar } from './user-table-action-bar';
 import { userColumns } from './user-table-columns';
 
@@ -62,7 +62,8 @@ export const UserDataTableSkeleton = ({
         <DataTableSortList table={table} />
       </DataTableToolbar>
       <div className="flex flex-1 flex-wrap items-center gap-2 mt-2.5">
-        <QuickAdvancedUserFilters
+        <QuickUserFilters
+          table={table}
           authMethodOptions={authMethodOptions}
           roleOptions={roleOptions}
           permissionOptions={permissionOptions}
@@ -437,7 +438,8 @@ export const UserDataTable: React.FC<UserDataTableProps> = ({
           <DataTableSortList table={table} />
         </DataTableToolbar>
         <div className="flex flex-1 flex-wrap items-center gap-2">
-          <QuickAdvancedUserFilters
+          <QuickUserFilters
+            table={table}
             authMethodOptions={authMethodOptions}
             roleOptions={roleOptions}
             permissionOptions={permissionOptions}

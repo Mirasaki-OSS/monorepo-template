@@ -85,12 +85,14 @@
 	"scripts": {
 		"build": "pnpm exec md-oss-sync-package-exports && pnpm exec md-oss-apply-package-publish-config && pkgroll --minify --clean-dist --sourcemap  --define.process.env.NODE_ENV='\"production\"' --define.DEBUG=false",
 		"clean": "git clean -xdf .turbo dist node_modules tsconfig.tsbuildinfo",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"test": "tsx --test tests/*.test.ts"
 	},
 	"devDependencies": {
 		"@md-oss/config": "workspace:^",
 		"@md-oss/scripts": "workspace:^",
 		"pkgroll": "catalog:",
+		"tsx": "catalog:",
 		"typescript": "catalog:"
 	},
 	"dependencies": {
@@ -103,6 +105,8 @@
 		"@md-oss/db": "workspace:^",
 		"@md-oss/database": "workspace:^",
 		"@md-oss/email": "workspace:^",
+		"@md-oss/observability": "workspace:^",
+		"@md-oss/object-storage": "workspace:^",
 		"@t3-oss/env-core": "catalog:",
 		"@trpc/server": "catalog:",
 		"better-auth": "catalog:",

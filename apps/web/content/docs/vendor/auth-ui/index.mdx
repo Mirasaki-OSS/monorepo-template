@@ -5,7 +5,7 @@ renderInlineTOC: false
 ---
 ## Features
 
-- Sign-in, sign-up, password reset, and account settings views
+- Sign-in, sign-up, password reset, authentication error, and account settings views
 - User avatar and account menu components
 - UI plugins for API keys, passkeys, magic links, usernames, themes, and account deletion
 - Account security, linked accounts, and session management components
@@ -73,6 +73,13 @@ The magic-link UI plugin requires matching Better Auth server and client plugins
 ## Auth and settings pages
 
 `AuthPage` and `SettingsPage` validate the requested view path, call your `notFound` callback for unknown paths, and render the corresponding view. Use the same `viewPaths` overrides on the provider and pages when customizing routes.
+
+The built-in error view handles `/auth/error` (or `viewPaths.auth.error`) and
+uses localized messages for known Better Auth error codes. Unknown errors show
+a generic message; raw query descriptions are never displayed. A `next` query
+parameter offers a continuation link only for same-origin paths. Configure Better
+Auth's `onAPIError.errorURL` or an `errorCallbackURL` to point to this view when
+you want backend callbacks to use it.
 
 ```tsx
 // app/auth/[path]/page.tsx

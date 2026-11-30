@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { authClient } from '@/lib/client/auth';
 import { clientEnv } from '@/lib/client/env';
+import { avatarStorage } from '@/lib/client/object-storage';
 import { customExtendedViewPaths } from '@/lib/view-paths';
 import { TurnstileWidget } from '../turnstile-widget';
 
@@ -76,9 +77,8 @@ export function AuthUIProvider({ children, queryClient }: AuthUIProviderProps) {
         enabled: true,
         extension: 'webp',
         size: 256,
-        // [DEV] Internal Avatar Endpoints
-        // upload(file) {},
-        // delete(url) {},
+        upload: avatarStorage.upload,
+        delete: avatarStorage.delete,
         // resize(file, size, extension) {},
       }}
       additionalFields={[

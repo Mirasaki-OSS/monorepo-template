@@ -1,0 +1,22 @@
+import { AmbientBlobField } from '@md-oss/design-system/components/animated/ambient-blob';
+import { WithPageContainer } from '@md-oss/design-system/components/sections/page-container';
+import Link from 'next/link';
+import { AppUserButton } from '@/components/user-button';
+import { clientEnv } from '@/lib/client/env';
+
+export default function Layout({ children }: LayoutProps<'/'>) {
+  const ChildrenWithContainer = WithPageContainer(() => <>{children}</>);
+  return (
+    <>
+      <header className="flex items-center justify-between border-b px-6 py-3">
+        <Link href="/" className="font-semibold">{clientEnv.NEXT_PUBLIC_APP_NAME}</Link>
+        <nav aria-label="Main navigation" className="flex items-center gap-4">
+          <Link href="/blog">Blog</Link>
+          <AppUserButton size="icon" />
+        </nav>
+      </header>
+      <ChildrenWithContainer />
+      <AmbientBlobField />
+    </>
+  );
+}

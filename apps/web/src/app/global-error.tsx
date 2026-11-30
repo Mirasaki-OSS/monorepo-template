@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { reportFrontendError } from '@/lib/client/report-error';
 
 export default function GlobalError({
   error,
@@ -10,8 +11,8 @@ export default function GlobalError({
   unstable_retry: () => void;
 }) {
   useEffect(() => {
-    // [DEV] TODO: Log the error to an error reporting service
     console.error(error);
+    void reportFrontendError(error);
   }, [error]);
 
   return (

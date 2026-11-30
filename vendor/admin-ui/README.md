@@ -7,7 +7,7 @@ Reusable administration components and utilities built on `@md-oss/design-system
 - Server-driven data tables with URL-synchronized pagination, sorting, and filtering
 - Toolbars, column headers, pagination, sorting, filter controls, and loading skeletons
 - Typed column metadata, filter operators, URL parsers, and column pinning helpers
-- Standard and advanced filter interfaces
+- Toolbar and rule-based filter controls
 
 ## Installation
 
@@ -72,33 +72,35 @@ export function UsersTable({ users, pageCount }: { users: User[]; pageCount: num
 
 `useDataTable` uses manual pagination, sorting, and filtering: fetch the corresponding page from your server when URL state changes. It does not fetch or filter your data for you. `DataTable` renders pagination below the rows. The hook accepts options such as `queryKeys`, `history`, `debounceMs`, `throttleMs`, and `initialState`.
 
-## Advanced filters and sorting
+## Filter rules and sorting
 
-Use `enableAdvancedFilter: true` with `DataTableAdvancedToolbar`, `DataTableFilterList` or `DataTableFilterMenu`, and `DataTableSortList`. Column `meta` describes the filter `variant`, `label`, `options`, and other UI hints; supported variants and operators are exported from `config/data-table`.
+Use `DataTableAdvancedToolbar`, `DataTableFilterList` or `DataTableFilterMenu`, and `DataTableSortList`. Column `meta` describes the filter `variant`, `label`, `options`, and other UI hints; supported variants and operators are exported from `config/data-table`.
+
+The `filters` URL parameter is the source of truth for both filter rules and the toolbar. Fetch filtered results from the API using these rules and the `joinOperator` parameter; no client-side filtering is performed. Toolbar controls edit compatible rules and are disabled when a column has multiple rules or an operator they cannot represent. Edit those rules in the filter list or menu instead. Resetting filters clears all rules.
 
 ```tsx
 import { DataTableAdvancedToolbar } from '@md-oss/admin-ui/components/data-table/data-table-advanced-toolbar';
 import { DataTableFilterList } from '@md-oss/admin-ui/components/data-table/data-table-filter-list';
 import { DataTableSortList } from '@md-oss/admin-ui/components/data-table/data-table-sort-list';
 
-// Inside a component with a table created using enableAdvancedFilter: true:
+// Inside a component with a table created using useDataTable:
 <DataTableAdvancedToolbar table={table}>
 	<DataTableFilterList table={table} />
 	<DataTableSortList table={table} />
 </DataTableAdvancedToolbar>;
 ```
 
-`getSortingStateParser` and `getFiltersStateParser` from `lib/parsers` create nuqs parsers. Pass permitted column IDs to reject unknown IDs. `validateAdvancedFilters` from `lib/data-table` is a lightweight guard for arrays whose entries have string `id`, `variant`, and `operator` fields; it does not validate filter values, operator membership, or `filterId`. Use the stricter filter parser or server-side validation when those constraints are required.
+`getSortingStateParser` and `getFiltersStateParser` from `lib/parsers` create nuqs parsers. Pass permitted column IDs to reject unknown IDs. `validateFilters` from `lib/data-table` is a lightweight guard for arrays whose entries have string `id`, `variant`, and `operator` fields; it does not validate filter values, operator membership, or `filterId`. Use the stricter filter parser or server-side validation when those constraints are required.
 
 ## Entrypoints
 
 - `components/data-table/data-table` - table and pagination
 - `components/data-table/data-table-toolbar`, `data-table-advanced-toolbar` - standard and advanced toolbar layouts
-- `components/data-table/data-table-filter-list`, `data-table-filter-menu`, `data-table-sort-list` - advanced filter and sort controls
+- `components/data-table/data-table-filter-list`, `data-table-filter-menu`, `data-table-sort-list` - filter rule and sort controls
 - `components/data-table/data-table-column-header`, `data-table-view-options`, `data-table-pagination`, `data-table-skeleton` - individual table controls and loading state
 - `components/data-table/data-table-date-filter`, `data-table-faceted-filter`, `data-table-range-filter`, `data-table-slider-filter` - individual filters
 - `hooks/use-data-table` - table state and TanStack features
-- `lib/data-table` - `columnMeta`, `isAdvancedFilterItem`, `validateAdvancedFilters`, filter and pinning helpers
+- `lib/data-table` - `columnMeta`, `isFilterItem`, `validateFilters`, filter and pinning helpers
 - `lib/parsers`, `config/data-table`, `types/data-table` - URL parsers, filter configuration, and types
 
 ## Migration from the design system

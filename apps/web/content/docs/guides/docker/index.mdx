@@ -56,6 +56,13 @@ Choose a production deployment mode with `DEPLOYMENT`:
 
 The same mode selection applies to `production` and `staging`. Development always uses `compose.dev.yaml`.
 
+The server's local object storage is bind-mounted from `deploy/artifacts/uploads`
+on the host to `/app/uploads` in the container. Create the host directory before
+starting the stack and ensure it is writable by the server's non-root UID/GID
+`1001:1001`; a directory automatically created by Docker may be owned by root.
+Back up this directory and share it across server replicas. Development instead
+stores uploads under `apps/server/uploads` in the mounted repository.
+
 ```bash
 # Build and start an isolated stack
 ENV=production DEPLOYMENT=isolated PROFILE=deploy make docker-build

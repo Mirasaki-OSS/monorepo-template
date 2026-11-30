@@ -15,6 +15,9 @@ import type { ReactNode } from 'react';
 import { AppUserButton } from '@/components/user-button';
 import { baseOptions } from '@/lib/layout.shared';
 
+// Note: Changes should potentially be applied to the no-docs layout as well:
+// scripts/bash/template/no-docs-home-layout.txt
+
 type LayoutNavMenuItemProps = {
   className?: string;
   href: string;

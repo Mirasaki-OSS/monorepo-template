@@ -13,6 +13,7 @@ import {
 
 type AuthPageProps = {
 	path: string;
+	search?: string;
 	className?: string;
 	notFound: () => never;
 	viewPaths?: PartialExtendedViewPaths;
@@ -27,6 +28,7 @@ type AuthPageProps = {
 
 export async function AuthPage({
 	path,
+	search,
 	className,
 	notFound,
 	slotProps,
@@ -56,7 +58,7 @@ export async function AuthPage({
 	const [AuthEl, authSlotProps] = resolveSlot(Auth, slotProps?.auth);
 
 	const authProps = mergePropsWithClassName(
-		{ className: 'w-full max-w-md', path },
+		{ className: 'w-full max-w-md', path, search },
 		authSlotProps,
 		classNames?.auth
 	);

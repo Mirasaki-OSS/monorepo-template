@@ -48,8 +48,8 @@ const deepClone = <T>(obj: T): T => {
  * @returns Merged object
  * @example deepMerge({a: 1}, {b: 2}, {a: 3}) // {a: 3, b: 2}
  */
-const deepMerge = <T extends GenericObject>(...objects: T[]): T => {
-	const result = {} as T;
+const deepMerge = <T extends GenericObject[]>(...objects: T): T[0] => {
+	const result: GenericObject = {};
 
 	for (const obj of objects) {
 		if (!isObject(obj)) continue;
@@ -61,17 +61,14 @@ const deepMerge = <T extends GenericObject>(...objects: T[]): T => {
 			const targetValue = result[key];
 
 			if (isObject(sourceValue) && isObject(targetValue)) {
-				result[key] = deepMerge(targetValue, sourceValue) as T[Extract<
-					keyof T,
-					string
-				>];
+				result[key] = deepMerge(targetValue, sourceValue);
 			} else {
-				result[key] = sourceValue as T[Extract<keyof T, string>];
+				result[key] = sourceValue;
 			}
 		}
 	}
 
-	return result;
+	return result as T[0];
 };
 
 const formatObjectPath = (key: string): string => {

@@ -17,6 +17,10 @@ on:
         type: string
         required: false
         default: ""
+      preserve-docs:
+        description: "Preserve web documentation (also preserves apps/web and its dependencies)"
+        type: boolean
+        default: false
       apps-cli:
         description: "apps/cli (@md-oss/cli — CLI application)"
         type: boolean
@@ -101,12 +105,8 @@ on:
         description: "vendor/migrations (@md-oss/migrations — Lightweight migration runner with registry, validation, progress, and rollback support)"
         type: boolean
         default: false
-      vendor-mutex:
-        description: "vendor/mutex (@md-oss/mutex — Mutex manager with automatic cleanup and TTL support)"
-        type: boolean
-        default: false
       preserve-extra:
-        description: "Additional workspaces to preserve (comma/space/newline separated): vendor/observability, vendor/scripts, vendor/security, vendor/serdes"
+        description: "Additional workspaces to preserve (comma/space/newline separated): vendor/mutex, vendor/object-storage, vendor/observability, vendor/scripts, vendor/security, vendor/serdes"
         type: string
         required: false
         default: ""
@@ -192,12 +192,13 @@ jobs:
           [[ "${{ inputs.vendor-discord }}" == "true" ]] && list+=(vendor/discord)
           [[ "${{ inputs.vendor-http-client }}" == "true" ]] && list+=(vendor/http-client)
           [[ "${{ inputs.vendor-migrations }}" == "true" ]] && list+=(vendor/migrations)
-          [[ "${{ inputs.vendor-mutex }}" == "true" ]] && list+=(vendor/mutex)
           extra="$EXTRA_WORKSPACES"
           if [[ -n "${extra}" ]]; then
             while IFS= read -r item; do
               [[ -z "${item}" ]] && continue
               case "${item}" in
+                vendor/mutex) list+=("vendor/mutex") ;;
+                vendor/object-storage) list+=("vendor/object-storage") ;;
                 vendor/observability) list+=("vendor/observability") ;;
                 vendor/scripts) list+=("vendor/scripts") ;;
                 vendor/security) list+=("vendor/security") ;;
@@ -219,6 +220,7 @@ jobs:
           REPO_OWNER: ${{ inputs['new-owner'] != '' && inputs['new-owner'] || github.repository_owner }}
           REPO_NAME: ${{ inputs['new-name'] != '' && inputs['new-name'] || github.event.repository.name }}
           PRESERVE_LIST: ${{ steps.preserve.outputs.list }}
+          PRESERVE_DOCS: ${{ inputs.preserve-docs }}
 
       - name: Verify preparation
         run: |

@@ -36,7 +36,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@md-oss/design-system/components/ui/select';
-import { useDebouncedCallback } from '@md-oss/design-system/hooks/use-debounced-callback';
 import { formatDate } from '@md-oss/design-system/lib/format';
 import { generateId } from '@md-oss/design-system/lib/id';
 import { cn } from '@md-oss/design-system/lib/utils';
@@ -48,7 +47,7 @@ import {
 	Text,
 	X,
 } from 'lucide-react';
-import { useQueryState } from 'nuqs';
+import { debounce, useQueryState } from 'nuqs';
 import * as React from 'react';
 
 const DEBOUNCE_MS = 300;
@@ -120,10 +119,9 @@ export function DataTableFilterMenu<TData extends RowData>({
 			.withOptions({
 				clearOnDefault: true,
 				shallow,
-				throttleMs,
+				limitUrlUpdates: debounce(Math.max(debounceMs, throttleMs)),
 			})
 	);
-	const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
 
 	const onFilterAdd = React.useCallback(
 		(column: Column<TData>, value: string) => {
@@ -144,7 +142,7 @@ export function DataTableFilterMenu<TData extends RowData>({
 				filterId: generateId({ length: 8 }),
 			};
 
-			debouncedSetFilters([...filters, newFilter]);
+			void setFilters((prev) => [...prev, newFilter]);
 			setOpen(false);
 
 			setTimeout(() => {
@@ -152,20 +150,19 @@ export function DataTableFilterMenu<TData extends RowData>({
 				setInputValue('');
 			}, 100);
 		},
-		[filters, debouncedSetFilters]
+		[setFilters]
 	);
 
 	const onFilterRemove = React.useCallback(
 		(filterId: string) => {
-			const updatedFilters = filters.filter(
-				(filter) => filter.filterId !== filterId
+			void setFilters((prev) =>
+				prev.filter((filter) => filter.filterId !== filterId)
 			);
-			debouncedSetFilters(updatedFilters);
 			requestAnimationFrame(() => {
 				triggerRef.current?.focus();
 			});
 		},
-		[filters, debouncedSetFilters]
+		[setFilters]
 	);
 
 	const onFilterUpdate = React.useCallback(
@@ -173,7 +170,7 @@ export function DataTableFilterMenu<TData extends RowData>({
 			filterId: string,
 			updates: Partial<Omit<ExtendedColumnFilter<TData>, 'filterId'>>
 		) => {
-			debouncedSetFilters((prevFilters) => {
+			void setFilters((prevFilters) => {
 				const updatedFilters = prevFilters.map((filter) => {
 					if (filter.filterId === filterId) {
 						return { ...filter, ...updates } as ExtendedColumnFilter<TData>;
@@ -183,12 +180,17 @@ export function DataTableFilterMenu<TData extends RowData>({
 				return updatedFilters;
 			});
 		},
-		[debouncedSetFilters]
+		[setFilters]
 	);
 
 	const onFiltersReset = React.useCallback(() => {
-		debouncedSetFilters([]);
-	}, [debouncedSetFilters]);
+		if (table.options.meta?.resetFilters) {
+			table.options.meta.resetFilters();
+		} else {
+			table.resetColumnFilters(true);
+			void setFilters(null);
+		}
+	}, [setFilters, table]);
 
 	React.useEffect(() => {
 		function onKeyDown(event: KeyboardEvent) {
@@ -659,7 +661,7 @@ function onFilterInputRender<TData extends RowData>({
 					inputMode={isNumber ? 'numeric' : undefined}
 					placeholder={column.columnDef.meta?.placeholder ?? 'Enter value...'}
 					className="h-full w-24 rounded-none px-1.5"
-					defaultValue={typeof filter.value === 'string' ? filter.value : ''}
+					value={typeof filter.value === 'string' ? filter.value : ''}
 					onChange={(event) =>
 						onFilterUpdate(filter.filterId, { value: event.target.value })
 					}

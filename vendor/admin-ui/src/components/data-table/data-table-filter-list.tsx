@@ -58,7 +58,6 @@ import {
 	SortableItemHandle,
 	SortableOverlay,
 } from '@md-oss/design-system/components/ui/sortable';
-import { useDebouncedCallback } from '@md-oss/design-system/hooks/use-debounced-callback';
 import { formatDate } from '@md-oss/design-system/lib/format';
 import { generateId } from '@md-oss/design-system/lib/id';
 import { cn } from '@md-oss/design-system/lib/utils';
@@ -70,7 +69,7 @@ import {
 	ListFilter,
 	Trash2,
 } from 'lucide-react';
-import { parseAsStringEnum, useQueryState } from 'nuqs';
+import { debounce, parseAsStringEnum, useQueryState } from 'nuqs';
 import * as React from 'react';
 
 const DEBOUNCE_MS = 300;
@@ -114,10 +113,9 @@ export function DataTableFilterList<TData extends RowData>({
 			.withOptions({
 				clearOnDefault: true,
 				shallow,
-				throttleMs,
+				limitUrlUpdates: debounce(Math.max(debounceMs, throttleMs)),
 			})
 	);
-	const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
 
 	const [joinOperator, setJoinOperator] = useQueryState(
 		table.options.meta?.queryKeys?.joinOperator ?? '',
@@ -132,8 +130,8 @@ export function DataTableFilterList<TData extends RowData>({
 
 		if (!column) return;
 
-		debouncedSetFilters([
-			...filters,
+		void setFilters((prev) => [
+			...prev,
 			{
 				id: column.id as Extract<keyof TData, string>,
 				value: '',
@@ -144,14 +142,14 @@ export function DataTableFilterList<TData extends RowData>({
 				filterId: generateId({ length: 8 }),
 			},
 		]);
-	}, [columns, filters, debouncedSetFilters]);
+	}, [columns, setFilters]);
 
 	const onFilterUpdate = React.useCallback(
 		(
 			filterId: string,
 			updates: Partial<Omit<ExtendedColumnFilter<TData>, 'filterId'>>
 		) => {
-			debouncedSetFilters((prevFilters) => {
+			void setFilters((prevFilters) => {
 				const updatedFilters = prevFilters.map((filter) => {
 					if (filter.filterId === filterId) {
 						return { ...filter, ...updates } as ExtendedColumnFilter<TData>;
@@ -161,26 +159,30 @@ export function DataTableFilterList<TData extends RowData>({
 				return updatedFilters;
 			});
 		},
-		[debouncedSetFilters]
+		[setFilters]
 	);
 
 	const onFilterRemove = React.useCallback(
 		(filterId: string) => {
-			const updatedFilters = filters.filter(
-				(filter) => filter.filterId !== filterId
+			void setFilters((prev) =>
+				prev.filter((filter) => filter.filterId !== filterId)
 			);
-			void setFilters(updatedFilters);
 			requestAnimationFrame(() => {
 				addButtonRef.current?.focus();
 			});
 		},
-		[filters, setFilters]
+		[setFilters]
 	);
 
 	const onFiltersReset = React.useCallback(() => {
-		void setFilters(null);
+		if (table.options.meta?.resetFilters) {
+			table.options.meta.resetFilters();
+		} else {
+			table.resetColumnFilters(true);
+			void setFilters(null);
+		}
 		void setJoinOperator('and');
-	}, [setFilters, setJoinOperator]);
+	}, [setFilters, setJoinOperator, table]);
 
 	React.useEffect(() => {
 		function onKeyDown(event: KeyboardEvent) {
@@ -620,9 +622,7 @@ function onFilterInputRender<TData extends RowData>({
 					inputMode={isNumber ? 'numeric' : undefined}
 					placeholder={columnMeta?.placeholder ?? 'Enter a value...'}
 					className="h-8 w-full rounded"
-					defaultValue={
-						typeof filter.value === 'string' ? filter.value : undefined
-					}
+					value={typeof filter.value === 'string' ? filter.value : ''}
 					onChange={(event) =>
 						onFilterUpdate(filter.filterId, {
 							value: event.target.value,

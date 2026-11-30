@@ -52,8 +52,20 @@ export function ChangeAvatar({ className }: ChangeAvatarProps) {
 			updateUser(
 				{ image },
 				{
-					onSuccess: () =>
-						toast.success(localization.settings.avatarChangedSuccess),
+					onSuccess: async () => {
+						toast.success(localization.settings.avatarChangedSuccess);
+						if (session?.user.image && session.user.image !== image) {
+							try {
+								await avatar.delete?.(session.user.image);
+							} catch (error) {
+								toast.error(
+									error instanceof Error
+										? error.message
+										: 'Failed to delete previous avatar'
+								);
+							}
+						}
+					},
 				}
 			);
 		} catch (error) {
@@ -76,6 +88,13 @@ export function ChangeAvatar({ className }: ChangeAvatarProps) {
 						setIsDeleting(true);
 						try {
 							await avatar.delete?.(currentImage);
+						} catch (error) {
+							toast.error(
+								error instanceof Error
+									? error.message
+									: 'Failed to delete avatar file'
+							);
+							return;
 						} finally {
 							setIsDeleting(false);
 						}

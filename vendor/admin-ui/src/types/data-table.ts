@@ -19,6 +19,9 @@ import type { FilterItemSchema } from '../lib/parsers';
 declare module '@tanstack/react-table' {
 	interface TableMeta<TFeatures extends TableFeatures, TData extends RowData> {
 		queryKeys?: QueryKeys;
+		filters?: FilterItemSchema[];
+		disabledFilterColumnIds?: string[];
+		resetFilters?: () => void;
 	}
 
 	interface ColumnMeta<

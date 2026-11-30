@@ -20,6 +20,8 @@ The package currently exposes:
 - `createTRPCRouter`, `publicProcedure`, and `protectedProcedure` from the root module
 - `createContext` and `Context` from `@md-oss/api/context`
 - `appRouter` and `AppRouter` from `@md-oss/api/routers`
+- `createFrontendErrorReportRouter` from the root module for mounting the
+  browser error-reporting controller with an origin and rate-limit policy
 - validated environment helpers from `@md-oss/api/env`
 - shared type exports from `@md-oss/api/types`
 
@@ -45,4 +47,5 @@ import { createContext } from '@md-oss/api/context';
 pnpm --filter @md-oss/api dev
 pnpm --filter @md-oss/api build
 pnpm --filter @md-oss/api typecheck
+pnpm --filter @md-oss/api test
 ```

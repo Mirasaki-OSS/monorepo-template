@@ -86,12 +86,21 @@ export const getFiltersStateParser = <TData>(
 		serialize: (value) => JSON.stringify(value),
 		eq: (a, b) =>
 			a.length === b.length &&
-			a.every(
-				(filter, index) =>
-					filter.id === b[index]?.id &&
-					filter.value === b[index]?.value &&
-					filter.variant === b[index]?.variant &&
-					filter.operator === b[index]?.operator
-			),
+			a.every((filter, index) => {
+				const other = b[index];
+				if (!other) return false;
+				const valuesEqual =
+					Array.isArray(filter.value) && Array.isArray(other.value)
+						? filter.value.length === other.value.length &&
+							filter.value.every((value, i) => value === other.value[i])
+						: filter.value === other.value;
+				return (
+					filter.id === other.id &&
+					valuesEqual &&
+					filter.variant === other.variant &&
+					filter.operator === other.operator &&
+					filter.filterId === other.filterId
+				);
+			}),
 	});
 };

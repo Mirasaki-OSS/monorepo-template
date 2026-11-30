@@ -1,5 +1,6 @@
 'use client';
 
+import { AuthError } from '@md-oss/auth-ui/components/auth/auth-error';
 import { createHTTPErrorResponse } from '@md-oss/common';
 import { AdaptiveDialogPanel } from '@md-oss/design-system/components/adaptive/dialog';
 import {
@@ -36,6 +37,7 @@ import {
 } from '@md-oss/design-system/components/ui/extended/inline-edit';
 import { Spoiler } from '@md-oss/design-system/components/ui/extended/spoiler';
 import { useConfirmationStore } from '@md-oss/design-system/hooks/use-confirmation-store';
+import { ObjectStorageUpload } from '@md-oss/object-storage/client';
 import { RocketIcon } from 'lucide-react';
 import { useState } from 'react';
 import json from 'react-syntax-highlighter/dist/esm/languages/prism/json';
@@ -44,6 +46,7 @@ import rust from 'react-syntax-highlighter/dist/esm/languages/prism/rust';
 import tsx from 'react-syntax-highlighter/dist/esm/languages/prism/tsx';
 import { toast } from 'sonner';
 import { GithubIcon } from '@/lib/client/icons';
+import { avatarStorage } from '@/lib/client/object-storage';
 import SchemaObjectFormTest from './schema-object-form';
 
 registerCodeBlockLanguage('jsx', jsx);
@@ -156,6 +159,7 @@ export default function TestPageClient() {
   const [isLoadingOverlay, setIsLoadingOverlay] = useState(false);
   const [progress, setProgress] = useState(40);
   const [staggeredReplayKey, setStaggeredReplayKey] = useState(0);
+  const [uploadedObject, setUploadedObject] = useState<string>();
   const { openConfirmation } = useConfirmationStore();
 
   return (
@@ -168,6 +172,38 @@ export default function TestPageClient() {
         color="#ff0000"
       />
       <GithubIcon size={32} className="text-gray-500" />
+      <section>
+        <ObjectStorageUpload
+          client={avatarStorage}
+          label="Upload a test image"
+          onUploaded={async (url) => {
+            if (uploadedObject) await avatarStorage.delete(uploadedObject);
+            setUploadedObject(url);
+          }}
+          onError={(error) =>
+            toast.error(
+              error instanceof Error ? error.message : 'Upload failed'
+            )
+          }
+        />
+        {uploadedObject && (
+          <Button
+            type="button"
+            onClick={async () => {
+              try {
+                await avatarStorage.delete(uploadedObject);
+                setUploadedObject(undefined);
+              } catch (error) {
+                toast.error(
+                  error instanceof Error ? error.message : 'Delete failed'
+                );
+              }
+            }}
+          >
+            Delete test image
+          </Button>
+        )}
+      </section>
       <Loader />
       <LoaderWithContainer
         slotProps={{
@@ -178,6 +214,7 @@ export default function TestPageClient() {
       />
       <AccessDenied variant="default" />
       <AccessDenied variant="card" />
+      <AuthError search="?error=access_denied" />
       <HTTPErrorAlert
         prefixStatusCodeTag
         includeFullErrorInDetails

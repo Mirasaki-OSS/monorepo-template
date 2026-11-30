@@ -24,9 +24,11 @@ scripts/node/resolve-preserve-list.mjs
 scripts/node/rewrite-workspace-deps.mjs
 # scripts/node/restore-nonlocal-scoped-deps.mjs (runs AFTER cleanup, deleted manually in code/src)
 scripts/node/strip-vendor-pkg-metadata.mjs
+scripts/node/configure-template-docs.mjs
 
 # Template preparation (no longer needed after initialization)
 .github/workflows/prepare-template.yaml
+tests/prepare-template-workflow.test.mjs
 
 # Changelogs
 packages/*/CHANGELOG.md
@@ -34,14 +36,28 @@ packages/*/CHANGELOG.md
 # Development
 TODO.md
 
-# Documentation ([DEV]: should be able to be preserved, if not, clean package.json deps, etc.)
+# BEGIN OPTIONAL DOCUMENTATION
 apps/web/content/docs
 apps/web/src/app/docs
-apps/web/src/app/(api)
+apps/web/src/app/(api)/api/search
+apps/web/src/app/(api)/llms.txt
+apps/web/src/app/(api)/llms-full.txt
+apps/web/src/app/(api)/llms.mdx
+apps/web/src/app/(api)/og/docs
 apps/web/src/components/mdx
 apps/web/src/components/mdx.tsx
 apps/web/src/lib/source.ts
+apps/web/src/lib/layout.shared.tsx
+apps/web/src/layouts/docs
+apps/web/src/layouts/notebook
+apps/web/scripts/docs-invariants.mjs
+apps/web/scripts/materialize-external-docs.mjs
+apps/web/source.config.ts
+apps/web/cli.json
+apps/web/public/dependency-graphs
+apps/web/.source
 docs/
 apps/*/docs
 packages/*/docs
 vendor/*/docs
+# END OPTIONAL DOCUMENTATION

@@ -33,6 +33,10 @@ Heavily opinionated monorepo template for modern web development, built with [Ne
 > 
 > Open `Actions` -> `Prepare Template` -> `Run workflow`, then choose the apps, packages, and vendor libraries you want to preserve as local workspaces (packages). Anything not preserved will fall back to its current published package version when possible.
 
+Select `preserve-docs` to retain the documentation site and its source metadata; this also preserves the web app and its dependencies. Selecting `apps-web` without `preserve-docs` retains the web app without the documentation integration.
+
+The `preserve-extra` input accepts workspaces that do not fit in the checkbox list.
+
 <!--
   Note: We cannot include a link to the action here, because the action we want the user to execute is
   exactly the action that modifies repository references in this file - meaning the link would only be updated

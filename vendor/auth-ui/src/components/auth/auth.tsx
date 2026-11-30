@@ -4,6 +4,7 @@ import type { AuthPluginBase, AuthView } from '@better-auth-ui/core';
 import { useAuth } from '@better-auth-ui/react';
 import { type ComponentType, useEffect } from 'react';
 
+import { AuthError } from './auth-error';
 import { ForgotPassword } from './forgot-password';
 import type { SocialLayout } from './provider-buttons';
 import { ResetPassword } from './reset-password';
@@ -14,6 +15,7 @@ import { SignUp } from './sign-up';
 export type AuthProps = {
 	className?: string;
 	path?: string;
+	search?: string;
 	socialLayout?: SocialLayout;
 	socialPosition?: 'top' | 'bottom';
 	/** @remarks `AuthView` */
@@ -33,6 +35,7 @@ const AUTH_VIEWS: Partial<Record<AuthView, ComponentType<AuthProps>>> = {
 	signUp: SignUp,
 	forgotPassword: ForgotPassword,
 	resetPassword: ResetPassword,
+	error: AuthError,
 };
 
 /**
@@ -52,6 +55,7 @@ const AUTH_VIEWS: Partial<Record<AuthView, ComponentType<AuthProps>>> = {
 export function Auth({
 	className,
 	path,
+	search,
 	socialLayout,
 	socialPosition,
 	view,
@@ -158,6 +162,7 @@ export function Auth({
 	return (
 		<AuthView
 			className={className}
+			search={search}
 			socialLayout={socialLayout}
 			socialPosition={socialPosition}
 		/>

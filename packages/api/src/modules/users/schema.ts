@@ -13,7 +13,7 @@ import {
 	userViewSchema,
 } from '@md-oss/db/zod';
 import { z } from 'zod/v4';
-import { createAdvancedFilterSchemas } from '../../lib/advanced-filters';
+import { createFilterSchemas } from '../../lib/filters';
 import {
 	deleteUserInputSchema,
 	deleteUserOutputSchema,
@@ -38,8 +38,6 @@ export const adminUpdateUserInputSchema = z
 		message: 'At least one field must be provided',
 	});
 
-export const userListStatusSchema = z.enum(['verified', 'unverified']);
-
 export const userListSortIds = [
 	'createdAt',
 	'updatedAt',
@@ -58,15 +56,7 @@ export const userListSortItemSchema = z.object({
 	desc: z.boolean(),
 });
 
-export const userListFiltersSchema = z.object({
-	query: z.string().trim().min(1).max(100).nullable().default(null),
-	status: z.array(userListStatusSchema).default([]),
-	authMethods: z.array(z.string()).default([]),
-	roles: z.array(authzRoleEnum).default([]),
-	permissions: z.array(z.string()).default([]),
-});
-
-export const userAdvancedFilterIds = [
+export const userFilterIds = [
 	'query',
 	'email',
 	'id',
@@ -78,26 +68,23 @@ export const userAdvancedFilterIds = [
 	'status',
 ] as const;
 
-const userAdvancedFilterSchemas = createAdvancedFilterSchemas({
-	ids: userAdvancedFilterIds,
+const userFilterSchemas = createFilterSchemas({
+	ids: userFilterIds,
 });
 
-export const userAdvancedFilterIdSchema = userAdvancedFilterSchemas.idSchema;
-export const userAdvancedFilterItemSchema =
-	userAdvancedFilterSchemas.itemSchema;
-export const userAdvancedFilterJoinOperatorSchema =
-	userAdvancedFilterSchemas.joinOperatorSchema;
+export const userFilterIdSchema = userFilterSchemas.idSchema;
+export const userFilterItemSchema = userFilterSchemas.itemSchema;
+export const userFilterJoinOperatorSchema =
+	userFilterSchemas.joinOperatorSchema;
 
-const publicUserAdvancedFilterSchemas = createAdvancedFilterSchemas({
+const publicUserFilterSchemas = createFilterSchemas({
 	ids: ['query', 'status'] as const,
 });
 
-export const publicUserAdvancedFilterIdSchema =
-	publicUserAdvancedFilterSchemas.idSchema;
-export const publicUserAdvancedFilterItemSchema =
-	publicUserAdvancedFilterSchemas.itemSchema;
-export const publicUserAdvancedFilterJoinOperatorSchema =
-	publicUserAdvancedFilterSchemas.joinOperatorSchema;
+export const publicUserFilterIdSchema = publicUserFilterSchemas.idSchema;
+export const publicUserFilterItemSchema = publicUserFilterSchemas.itemSchema;
+export const publicUserFilterJoinOperatorSchema =
+	publicUserFilterSchemas.joinOperatorSchema;
 
 export const getUserByIdInputSchema = z.object({
 	id: z.string().min(1),
@@ -105,8 +92,8 @@ export const getUserByIdInputSchema = z.object({
 
 export const listPublicUsersViewInputSchema =
 	cursorPaginationOptionsSchema.extend({
-		filters: z.array(publicUserAdvancedFilterItemSchema).default([]),
-		joinOperator: publicUserAdvancedFilterJoinOperatorSchema,
+		filters: z.array(publicUserFilterItemSchema).default([]),
+		joinOperator: publicUserFilterJoinOperatorSchema,
 		sorting: z.array(userListSortItemSchema).default([]),
 	});
 
@@ -115,9 +102,9 @@ export const listPublicUsersViewOutputSchema =
 
 export const listUsersInputSchema = z.object({
 	pagination: paginationOptionsSchema,
-	filters: z.array(userAdvancedFilterItemSchema).default([]),
+	filters: z.array(userFilterItemSchema).default([]),
 	sorting: z.array(userListSortItemSchema).default([]),
-	joinOperator: userAdvancedFilterJoinOperatorSchema,
+	joinOperator: userFilterJoinOperatorSchema,
 });
 
 export const listUsersDefinitionsSchema = z.object({
@@ -126,8 +113,8 @@ export const listUsersDefinitionsSchema = z.object({
 		defaultSorting: z.array(userListSortItemSchema),
 	}),
 	filtering: z.object({
-		filterableColumns: z.array(userAdvancedFilterIdSchema),
-		joinOperators: z.array(userAdvancedFilterJoinOperatorSchema),
+		filterableColumns: z.array(userFilterIdSchema),
+		joinOperators: z.array(userFilterJoinOperatorSchema),
 	}),
 });
 
@@ -137,7 +124,7 @@ export const listUsersDefinitions = {
 		defaultSorting: [{ id: 'createdAt', desc: true }] as const,
 	},
 	filtering: {
-		filterableColumns: [...userAdvancedFilterIds],
+		filterableColumns: [...userFilterIds],
 		joinOperators: ['and', 'or'] as const,
 	},
 } satisfies z.infer<typeof listUsersDefinitionsSchema>;
@@ -163,9 +150,7 @@ export const countUsersOutputSchema = z.object({
 	count: z.number().int().nonnegative(),
 });
 
-export type UserListStatus = z.infer<typeof userListStatusSchema>;
 export type UserListSortItem = z.infer<typeof userListSortItemSchema>;
-export type UserListFilters = z.infer<typeof userListFiltersSchema>;
 
 export type GetUserByIdInput = z.infer<typeof getUserByIdInputSchema>;
 export type ListPublicUsersViewInput = z.infer<

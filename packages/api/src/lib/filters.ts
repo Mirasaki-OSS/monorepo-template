@@ -1,7 +1,7 @@
 import { and, eq, ilike, or, sql } from '@md-oss/db';
 import { z } from 'zod/v4';
 
-export const advancedFilterOperators = [
+export const filterOperators = [
 	'iLike',
 	'notILike',
 	'eq',
@@ -18,7 +18,7 @@ export const advancedFilterOperators = [
 	'isRelativeToToday',
 ] as const;
 
-export const advancedFilterVariants = [
+export const filterVariants = [
 	'text',
 	'number',
 	'range',
@@ -29,7 +29,7 @@ export const advancedFilterVariants = [
 	'multiSelect',
 ] as const;
 
-export const advancedFilterJoinOperators = ['and', 'or'] as const;
+export const filterJoinOperators = ['and', 'or'] as const;
 
 type SqlExpression = ReturnType<typeof sql>;
 type ComparableSubject = Parameters<typeof eq>[0];
@@ -38,13 +38,13 @@ function combineClauses(joinOperator: 'and' | 'or', clauses: SqlExpression[]) {
 	return joinOperator === 'or' ? or(...clauses) : and(...clauses);
 }
 
-export function createAdvancedFilterSchemas<
+export function createFilterSchemas<
 	const TIds extends readonly [string, ...string[]],
 >(config: { ids: TIds }) {
 	const idSchema = z.enum(config.ids);
-	const operatorSchema = z.enum(advancedFilterOperators);
-	const variantSchema = z.enum(advancedFilterVariants);
-	const joinOperatorSchema = z.enum(advancedFilterJoinOperators).default('and');
+	const operatorSchema = z.enum(filterOperators);
+	const variantSchema = z.enum(filterVariants);
+	const joinOperatorSchema = z.enum(filterJoinOperators).default('and');
 
 	const itemSchema = z.object({
 		id: idSchema,
@@ -63,7 +63,7 @@ export function createAdvancedFilterSchemas<
 	};
 }
 
-export type AdvancedFilterItem = {
+export type FilterItem = {
 	id: string;
 	value: string | string[];
 	variant: string;
@@ -71,7 +71,7 @@ export type AdvancedFilterItem = {
 	filterId: string;
 };
 
-export type AdvancedFilterFieldConfig =
+export type FilterFieldConfig =
 	| {
 			kind: 'text';
 			column: ComparableSubject;
@@ -102,7 +102,8 @@ export type AdvancedFilterFieldConfig =
 	  };
 
 function parseDateValue(value: string) {
-	const parsed = new Date(value);
+	if (!value.trim()) return null;
+	const parsed = new Date(/^-?\d+$/.test(value) ? Number(value) : value);
 	return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
@@ -300,7 +301,7 @@ export function buildMappedValueClause({
 	return undefined;
 }
 
-export function buildAdvancedFilterClauses<TFilter extends AdvancedFilterItem>(
+export function buildFilterClauses<TFilter extends FilterItem>(
 	filters: readonly TFilter[],
 	joinOperator: 'and' | 'or',
 	getClause: (filter: TFilter) => SqlExpression | undefined
@@ -316,11 +317,9 @@ export function buildAdvancedFilterClauses<TFilter extends AdvancedFilterItem>(
 	return combineClauses(joinOperator, clauses);
 }
 
-export function buildAdvancedFilterClauseFromRegistry<
-	TFilter extends AdvancedFilterItem,
->(
+export function buildFilterClauseFromRegistry<TFilter extends FilterItem>(
 	filter: TFilter,
-	fieldConfig: Record<string, AdvancedFilterFieldConfig | undefined>
+	fieldConfig: Record<string, FilterFieldConfig | undefined>
 ) {
 	const config = fieldConfig[filter.id];
 	if (!config) {

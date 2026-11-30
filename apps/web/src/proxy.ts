@@ -45,9 +45,8 @@ const authMiddleware = {
       );
       console.error(normalizedError);
       const url = new URL('/auth/error', request.url);
-      const message = `Unable to verify session: ${normalizedError.message}`;
       url.searchParams.set('next', request.nextUrl.pathname);
-      url.searchParams.set('error', message);
+      url.searchParams.set('error', 'session_check_failed');
       return NextResponse.redirect(url);
     }
 

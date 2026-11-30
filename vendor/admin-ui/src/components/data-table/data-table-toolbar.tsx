@@ -24,7 +24,9 @@ export function DataTableToolbar<TData extends RowData>({
 	afterViewOptions,
 	...props
 }: DataTableToolbarProps<TData>) {
-	const isFiltered = table.state.columnFilters.length > 0;
+	const isFiltered = table.options.meta?.filters
+		? table.options.meta.filters.length > 0
+		: table.state.columnFilters.length > 0;
 
 	const columns = React.useMemo(
 		() => table.getAllColumns().filter((column) => column.getCanFilter()),
@@ -32,7 +34,11 @@ export function DataTableToolbar<TData extends RowData>({
 	);
 
 	const onReset = React.useCallback(() => {
-		table.resetColumnFilters();
+		if (table.options.meta?.resetFilters) {
+			table.options.meta.resetFilters();
+		} else {
+			table.resetColumnFilters();
+		}
 	}, [table]);
 
 	return (
@@ -47,7 +53,13 @@ export function DataTableToolbar<TData extends RowData>({
 		>
 			<div className="flex flex-1 flex-wrap items-center gap-2">
 				{columns.map((column) => (
-					<DataTableToolbarFilter key={column.id} column={column} />
+					<DataTableToolbarFilter
+						key={column.id}
+						column={column}
+						disabled={table.options.meta?.disabledFilterColumnIds?.includes(
+							column.id
+						)}
+					/>
 				))}
 				{isFiltered && (
 					<Button
@@ -72,16 +84,31 @@ export function DataTableToolbar<TData extends RowData>({
 }
 interface DataTableToolbarFilterProps<TData extends RowData> {
 	column: Column<TData>;
+	disabled?: boolean;
 }
 
 function DataTableToolbarFilter<TData extends RowData>({
 	column,
+	disabled,
 }: DataTableToolbarFilterProps<TData>) {
 	{
 		const columnMeta = column.columnDef.meta;
 
 		const onFilterRender = React.useCallback(() => {
 			if (!columnMeta?.variant) return null;
+			if (disabled) {
+				return (
+					<Button
+						variant="outline"
+						size="sm"
+						disabled
+						aria-disabled
+						title="Edit this column in the filter list"
+					>
+						{columnMeta.label ?? column.id} (filter rules)
+					</Button>
+				);
+			}
 
 			switch (columnMeta.variant) {
 				case 'text':
@@ -145,7 +172,7 @@ function DataTableToolbarFilter<TData extends RowData>({
 				default:
 					return null;
 			}
-		}, [column, columnMeta]);
+		}, [column, columnMeta, disabled]);
 
 		return onFilterRender();
 	}
