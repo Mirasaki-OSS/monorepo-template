@@ -3,6 +3,13 @@ networks:
     external: true
 
 services:
+  migrate:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: migrate
+    networks:
+      - global_services
+
   cli:
     extends:
       file: ./compose.prod-base.yaml
@@ -14,6 +21,9 @@ services:
     extends:
       file: ./compose.prod-base.yaml
       service: server
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     networks:
       - global_services
 

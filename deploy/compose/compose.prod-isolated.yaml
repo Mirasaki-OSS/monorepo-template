@@ -2,6 +2,13 @@ include:
   - ./compose.postgres.yaml
 
 services:
+  migrate:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: migrate
+    networks:
+      - global_services
+      
   cli:
     extends:
       file: ./compose.prod-base.yaml
@@ -11,6 +18,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   server:
     extends:
@@ -21,6 +30,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   web:
     extends:
@@ -31,3 +42,5 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
