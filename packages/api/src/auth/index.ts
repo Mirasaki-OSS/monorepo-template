@@ -36,7 +36,21 @@ const appInitials = appPrefix
 const apiUrl = new URL(parsedEnv.NEXT_PUBLIC_API_URL);
 const appUrl = new URL(parsedEnv.NEXT_PUBLIC_APP_URL);
 
-const useCrossSubDomainCookies = apiUrl.hostname !== appUrl.hostname;
+// Longest shared parent domain of the API and app hostnames (e.g. "mirasaki.dev").
+// Cookie domains must be bare hostnames, never full URLs.
+const sharedCookieDomain = (() => {
+	const apiLabels = apiUrl.hostname.split('.').reverse();
+	const appLabels = appUrl.hostname.split('.').reverse();
+	const shared: string[] = [];
+	for (let i = 0; i < Math.min(apiLabels.length, appLabels.length); i++) {
+		if (apiLabels[i] !== appLabels[i]) break;
+		shared.push(apiLabels[i] as string);
+	}
+	return shared.length >= 2 ? shared.reverse().join('.') : undefined;
+})();
+
+const useCrossSubDomainCookies =
+	apiUrl.hostname !== appUrl.hostname && sharedCookieDomain !== undefined;
 
 const plugins = [
 	usernamePlugin({
@@ -132,9 +146,7 @@ const config = {
 		// See https://better-auth.com/docs/concepts/cookies#cross-subdomain-cookies
 		crossSubDomainCookies: {
 			enabled: useCrossSubDomainCookies,
-			// The domain to use for the cookies
-			// By default, the domain will be the root domain from the base URL.
-			domain: parsedEnv.NEXT_PUBLIC_APP_URL,
+			domain: sharedCookieDomain,
 		},
 		database: {
 			generateId: () => uuidv7(),
@@ -148,6 +160,7 @@ const config = {
 			ipv6Subnet: 64,
 		},
 		defaultCookieAttributes: {
+			domain: new URL(parsedEnv.NEXT_PUBLIC_APP_URL).hostname,
 			sameSite: 'lax',
 			secure: parsedEnv.NODE_ENV === 'production',
 			httpOnly: true,
