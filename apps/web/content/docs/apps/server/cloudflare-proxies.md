@@ -1,10 +1,11 @@
 ---
+
 title: "Auto-fetching Cloudflare Proxies"
 description: "The app now supports automatically fetching and maintaining Cloudflare IP ranges using the special allow:cloudflare:1 directive in the TRUSTED_PROXIES environment variable. This eliminates the need to manually manage Cloudflare's IP list, which Cloudflare recommends refreshing every 24 hours."
 renderInlineTOC: false
 ---
-## Overview
 
+## Overview
 
 ## Configuration
 

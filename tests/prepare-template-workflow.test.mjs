@@ -304,6 +304,13 @@ describe('prepare-template workflow', () => {
 			]) {
 				assert.ok(existsSync(join(directory, path)), path);
 			}
+			const webManifest = JSON.parse(
+				readFileSync(join(directory, 'apps/web/package.json'))
+			);
+			assert.match(
+				webManifest.scripts['docs:sync'],
+				/biome format --write content\/docs/
+			);
 			const meta = JSON.parse(
 				readFileSync(join(directory, 'apps/web/content/docs/meta.json'))
 			);

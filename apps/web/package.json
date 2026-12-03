@@ -11,7 +11,7 @@
     "start": "node .next/standalone/apps/web/server.js",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "pnpm docs:sync && fumadocs-mdx && next typegen && tsc --noEmit",
-    "docs:sync": "node ./scripts/materialize-external-docs.mjs",
+    "docs:sync": "node ./scripts/materialize-external-docs.mjs && biome format --write content/docs",
     "docs:invariants": "node ./scripts/docs-invariants.mjs",
     "postinstall": "fumadocs-mdx",
     "lint": "biome check",
