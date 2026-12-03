@@ -36,19 +36,34 @@ const appInitials = appPrefix
 const apiUrl = new URL(parsedEnv.NEXT_PUBLIC_API_URL);
 const appUrl = new URL(parsedEnv.NEXT_PUBLIC_APP_URL);
 
-// Longest shared parent domain of the API and app hostnames (e.g. "mirasaki.dev").
-// Cookie domains must be bare hostnames, never full URLs.
-const sharedCookieDomain = (() => {
-	const apiLabels = apiUrl.hostname.split('.').reverse();
-	const appLabels = appUrl.hostname.split('.').reverse();
+/**
+ * Narrowest domain that covers both the API and the web app, so a cookie set by
+ * the API is also sent back to it (OAuth state, session) and readable by the app.
+ * It is the longest shared hostname suffix:
+ * - Siblings: `app.example.com` + `api.example.com` -> `example.com`
+ * - Parent/child: `app.example.com` + `api.app.example.com` -> `app.example.com`
+ * Returns undefined when there is no shared parent (e.g. `localhost` vs `127.0.0.1`),
+ * in which case cookies stay host-only.
+ * Must be a bare hostname, never a URL.
+ */
+const getSharedCookieDomain = (hostA: string, hostB: string) => {
+	const labelsA = hostA.split('.').reverse();
+	const labelsB = hostB.split('.').reverse();
 	const shared: string[] = [];
-	for (let i = 0; i < Math.min(apiLabels.length, appLabels.length); i++) {
-		if (apiLabels[i] !== appLabels[i]) break;
-		shared.push(apiLabels[i] as string);
-	}
-	return shared.length >= 2 ? shared.reverse().join('.') : undefined;
-})();
 
+	for (const [i, label] of labelsA.entries()) {
+		if (label !== labelsB[i]) break;
+		shared.push(label);
+	}
+
+	// A single label is a TLD or a bare host like "localhost"; never a valid cookie scope
+	return shared.length >= 2 ? shared.reverse().join('.') : undefined;
+};
+
+const sharedCookieDomain = getSharedCookieDomain(
+	apiUrl.hostname,
+	appUrl.hostname
+);
 const useCrossSubDomainCookies =
 	apiUrl.hostname !== appUrl.hostname && sharedCookieDomain !== undefined;
 
@@ -143,11 +158,16 @@ const config = {
 	advanced: {
 		cookiePrefix: `${appPrefix}-auth`,
 		useSecureCookies: parsedEnv.NODE_ENV === 'production',
+		// Only needed when the API and app are on different hostnames
 		// See https://better-auth.com/docs/concepts/cookies#cross-subdomain-cookies
-		crossSubDomainCookies: {
-			enabled: useCrossSubDomainCookies,
-			domain: sharedCookieDomain,
-		},
+		...(useCrossSubDomainCookies
+			? {
+					crossSubDomainCookies: {
+						enabled: true,
+						domain: sharedCookieDomain,
+					},
+				}
+			: {}),
 		database: {
 			generateId: () => uuidv7(),
 			defaultFindManyLimit: 100,
@@ -160,7 +180,6 @@ const config = {
 			ipv6Subnet: 64,
 		},
 		defaultCookieAttributes: {
-			domain: new URL(parsedEnv.NEXT_PUBLIC_APP_URL).hostname,
 			sameSite: 'lax',
 			secure: parsedEnv.NODE_ENV === 'production',
 			httpOnly: true,
