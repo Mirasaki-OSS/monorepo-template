@@ -1,6 +1,7 @@
 import { BlockList, isIP } from 'node:net';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import type { MiddlewareHandler } from 'hono';
+import { getCloudflareIpsWithFallback } from './cloudflare-ips';
 
 declare module 'hono' {
 	interface ContextVariableMap {
@@ -21,6 +22,55 @@ function normalizeIp(address: string): string | undefined {
 		return `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`;
 	}
 	return normalized;
+}
+
+/**
+ * Expands TRUSTED_PROXIES config string, replacing special directives with actual IP ranges.
+ * Supports:
+ * - `allow:cloudflare:1` → fetches and includes Cloudflare IP ranges
+ * - Comma-separated IP/CIDR entries
+ */
+export async function expandTrustedProxiesConfig(
+	config: string
+): Promise<string> {
+	const entries = config.split(',').map((e) => e.trim());
+	const expanded: string[] = [];
+
+	for (const entry of entries) {
+		if (entry === '' || entry === 'allow:cloudflare:1') {
+			if (entry === 'allow:cloudflare:1') {
+				// Use a sensible fallback list in case fetching fails
+				// These are Cloudflare's main public IP ranges as of 2024
+				const fallback = [
+					'173.245.48.0/20',
+					'103.21.244.0/22',
+					'103.22.200.0/22',
+					'103.31.4.0/22',
+					'141.101.64.0/18',
+					'108.162.192.0/18',
+					'198.41.128.0/17',
+					'162.158.0.0/15',
+					'104.16.0.0/13',
+					'104.24.0.0/14',
+					'172.64.0.0/13',
+					'131.0.72.0/22',
+					'2400:cb00::/32',
+					'2606:4700::/32',
+					'2803:f800::/32',
+					'2405:b500::/32',
+					'2405:8100::/32',
+					'2a06:98c0::/29',
+					'2c0f:f248::/32',
+				];
+				const ips = await getCloudflareIpsWithFallback(fallback);
+				expanded.push(...ips);
+			}
+		} else if (entry.length > 0) {
+			expanded.push(entry);
+		}
+	}
+
+	return expanded.join(',');
 }
 
 export function createTrustedProxyMatcher(config: string) {

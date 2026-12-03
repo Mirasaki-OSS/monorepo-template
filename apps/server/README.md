@@ -10,6 +10,8 @@ Hono-based HTTP server for the monorepo template.
 - [Routes](#routes)
 - [Structure](#structure)
 
+**📖 For detailed Cloudflare proxy configuration, see [docs/cloudflare-proxies.md](./docs/cloudflare-proxies.md)**
+
 ## Overview
 
 This app hosts the server-side runtime for the template. It wires together:
@@ -37,6 +39,29 @@ limits, frontend error reporting, and Better Auth. By default no proxies are
 trusted and the socket peer is used as the client address. To distinguish
 clients behind proxies, set `TRUSTED_PROXIES` to a comma-separated list of their
 socket IPs or CIDRs, for example `10.0.0.10/32,2001:db8:1::10/128`.
+
+### Auto-fetching Cloudflare IPs
+
+For Cloudflare proxy support, use the special directive `allow:cloudflare:1` to
+automatically fetch and cache Cloudflare's IP ranges:
+
+```bash
+# In your env file
+TRUSTED_PROXIES="allow:cloudflare:1"
+```
+
+The app fetches Cloudflare's official IP list from https://www.cloudflare.com/ips/
+and caches it for 24 hours (as recommended by Cloudflare). If fetching fails, a
+sensible fallback list is used automatically.
+
+You can also combine this with other proxies:
+
+```bash
+TRUSTED_PROXIES="allow:cloudflare:1,10.0.0.0/8"
+```
+
+### Configuration Details
+
 Invalid configuration prevents startup.
 
 When the socket peer is trusted, the server walks `X-Forwarded-For` from right

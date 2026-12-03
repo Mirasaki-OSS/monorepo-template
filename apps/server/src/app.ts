@@ -19,13 +19,23 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { parsedEnv } from './env';
-import { createClientIpMiddleware } from './lib/client-ip';
+import {
+	createClientIpMiddleware,
+	expandTrustedProxiesConfig,
+} from './lib/client-ip';
 import { checkFrontendErrorRateLimit } from './lib/frontend-error-rate-limit';
 import { dynamicRateLimitMiddleware } from './lib/rate-limit';
 
 const app = new Hono();
 
-app.use('/*', createClientIpMiddleware(parsedEnv.TRUSTED_PROXIES));
+let expandedProxies = parsedEnv.TRUSTED_PROXIES;
+expandTrustedProxiesConfig(parsedEnv.TRUSTED_PROXIES).then((expanded) => {
+	expandedProxies = expanded;
+});
+
+app.use('/*', (context, next) =>
+	createClientIpMiddleware(expandedProxies)(context, next)
+);
 
 const isFrontendErrorsPath = (path: string) =>
 	path === '/api/v1/frontend-errors';
