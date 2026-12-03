@@ -43,7 +43,12 @@ const config = {
         hostname: 'img.shields.io',
         port: '',
         pathname: '/badge/**',
-        // search: '?style=flat&logo=biome',
+      },
+      {
+        protocol: 'https',
+        hostname: 'raster.shields.io',
+        port: '',
+        pathname: '/badge/**',
       },
     ],
   },
