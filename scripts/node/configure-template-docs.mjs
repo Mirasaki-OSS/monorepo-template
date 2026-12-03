@@ -97,7 +97,12 @@ if (existsSync(join(web, 'package.json'))) {
         hostname: 'img.shields.io',
         port: '',
         pathname: '/badge/**',
-        // search: '?style=flat&logo=biome',
+      },
+      {
+        protocol: 'https',
+        hostname: 'raster.shields.io',
+        port: '',
+        pathname: '/badge/**',
       },
 `,
 			'',
@@ -284,10 +289,14 @@ const workspacePath = join(root, 'pnpm-workspace.yaml');
 let workspace = readFileSync(workspacePath, 'utf8');
 for (const name of docsDependencies) {
 	if (used.has(name)) continue;
-	const quoted = name.startsWith('@') ? `'${name}'` : name;
 	workspace = workspace
 		.split('\n')
-		.filter((line) => !line.startsWith(`  ${quoted}:`))
+		.filter(
+			(line) =>
+				![`  ${name}:`, `  '${name}':`, `  "${name}":`].some((prefix) =>
+					line.startsWith(prefix)
+				)
+		)
 		.join('\n');
 }
 writeFileSync(workspacePath, workspace);
