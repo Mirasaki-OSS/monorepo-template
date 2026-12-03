@@ -94,12 +94,6 @@ if (existsSync(join(web, 'package.json'))) {
 			`      // /docs README badges
       {
         protocol: 'https',
-        hostname: 'img.shields.io',
-        port: '',
-        pathname: '/badge/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'raster.shields.io',
         port: '',
         pathname: '/badge/**',
@@ -220,7 +214,11 @@ if (existsSync(join(web, 'package.json'))) {
 			'\n',
 		],
 	]);
-	edit('apps/web/src/app/(assets)/manifest.ts', [
+	edit('apps/web/src/app/sitemap.ts', [
+		["import { source } from '@/lib/source';\n", ''],
+		["['', ...source.getPages().map((page) => page.url)]", "['']"],
+	]);
+	edit('apps/web/src/app/manifest.ts', [
 		[
 			`      {
         name: 'Documentation',

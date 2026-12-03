@@ -40,12 +40,6 @@ const config = {
       // /docs README badges
       {
         protocol: 'https',
-        hostname: 'img.shields.io',
-        port: '',
-        pathname: '/badge/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'raster.shields.io',
         port: '',
         pathname: '/badge/**',

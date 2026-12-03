@@ -134,7 +134,7 @@ const config = {
 			enabled: useCrossSubDomainCookies,
 			// The domain to use for the cookies
 			// By default, the domain will be the root domain from the base URL.
-			domain: parsedEnv.CORS_ORIGIN,
+			domain: parsedEnv.NEXT_PUBLIC_APP_URL,
 		},
 		database: {
 			generateId: () => uuidv7(),
