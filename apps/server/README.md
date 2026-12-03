@@ -42,8 +42,8 @@ socket IPs or CIDRs, for example `10.0.0.10/32,2001:db8:1::10/128`.
 
 ### Auto-fetching Cloudflare IPs
 
-For Cloudflare proxy support, use the special directive `allow:cloudflare:1` to
-automatically fetch and cache Cloudflare's IP ranges:
+For Cloudflare proxy support, use `TRUSTED_PROXIES` with the special directive
+`allow:cloudflare:1` to automatically fetch and cache Cloudflare's IP ranges:
 
 ```bash
 # In your env file
