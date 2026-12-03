@@ -5,30 +5,39 @@
 	"type": "module",
 	"sideEffects": false,
 	"description": "Transactional auth and account emails powered by React Email templates and Resend",
-	"main": "./dist/index.cjs",
+	"main": "./src/index.ts",
 	"files": [
 		"dist/**/*",
 		"README.md"
 	],
 	"exports": {
-		".": {
-			"require": {
-				"types": "./dist/index.d.cts",
-				"default": "./dist/index.cjs"
+		".": "./src/index.ts",
+		"./env": "./src/env.ts"
+	},
+	"publishConfig": {
+		"main": "./dist/index.cjs",
+		"module": "./dist/index.mjs",
+		"types": "./dist/index.d.cts",
+		"exports": {
+			".": {
+				"require": {
+					"types": "./dist/index.d.cts",
+					"default": "./dist/index.cjs"
+				},
+				"import": {
+					"types": "./dist/index.d.mts",
+					"default": "./dist/index.mjs"
+				}
 			},
-			"import": {
-				"types": "./dist/index.d.mts",
-				"default": "./dist/index.mjs"
-			}
-		},
-		"./env": {
-			"require": {
-				"types": "./dist/env.d.cts",
-				"default": "./dist/env.cjs"
-			},
-			"import": {
-				"types": "./dist/env.d.mts",
-				"default": "./dist/env.mjs"
+			"./env": {
+				"require": {
+					"types": "./dist/env.d.cts",
+					"default": "./dist/env.cjs"
+				},
+				"import": {
+					"types": "./dist/env.d.mts",
+					"default": "./dist/env.mjs"
+				}
 			}
 		}
 	},
@@ -61,7 +70,5 @@
 		"@types/react": {
 			"optional": false
 		}
-	},
-	"module": "./dist/index.mjs",
-	"types": "./dist/index.d.cts"
+	}
 }

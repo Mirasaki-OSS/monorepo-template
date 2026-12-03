@@ -29,6 +29,7 @@ scripts/node/configure-template-docs.mjs
 # Template preparation (no longer needed after initialization)
 .github/workflows/prepare-template.yaml
 tests/prepare-template-workflow.test.mjs
+tests/workspace-packages.test.mjs
 
 # Changelogs
 packages/*/CHANGELOG.md

@@ -18,6 +18,8 @@ Multi-layer caching with LRU, Redis, and async data fetching support built on ca
 pnpm add @md-oss/cache
 ```
 
+When supplying Keyv stores directly, use Keyv v5, as required by cache-manager v7.
+
 ## Basic Usage
 
 ### LRU Cache Manager
@@ -28,10 +30,10 @@ import Keyv from 'keyv';
 
 // Create an in-memory LRU cache
 const cache = CacheManager.fromStore<string>(
-  new LRUCache({
-    max: 1000, // Maximum 1000 items
-    ttl: 60000 // 60 seconds TTL
-  })
+	new LRUCache({
+		max: 1000, // Maximum 1000 items
+		ttl: 60000, // 60 seconds TTL
+	})
 );
 
 // Set a value
@@ -56,13 +58,13 @@ import { AsyncCacheManager } from '@md-oss/cache';
 import Keyv from 'keyv';
 
 const userCache = new AsyncCacheManager({
-  stores: [new Keyv()],
-  ttl: 60000, // 60 seconds
-  dataFunction: async (userId: string) => {
-    // This function runs only on cache miss
-    const user = await db.users.findOne({ id: userId });
-    return user;
-  }
+	stores: [new Keyv()],
+	ttl: 60000, // 60 seconds
+	dataFunction: async (userId: string) => {
+		// This function runs only on cache miss
+		const user = await db.users.findOne({ id: userId });
+		return user;
+	},
 });
 
 // First call - fetches from database and caches
@@ -85,17 +87,17 @@ import { PromiseCache } from '@md-oss/cache';
 const apiCache = new PromiseCache<User>(5000); // 5 second cache
 
 async function getUser(id: string) {
-  return apiCache.get(async () => {
-    // This function won't run if a request is already in-flight
-    return await fetch(`/api/users/${id}`).then(r => r.json());
-  });
+	return apiCache.get(async () => {
+		// This function won't run if a request is already in-flight
+		return await fetch(`/api/users/${id}`).then((r) => r.json());
+	});
 }
 
 // These 3 calls will only make 1 API request
 const [user1, user2, user3] = await Promise.all([
-  getUser('123'),
-  getUser('123'),
-  getUser('123')
+	getUser('123'),
+	getUser('123'),
+	getUser('123'),
 ]);
 ```
 
@@ -124,9 +126,9 @@ const redisClient = getRedisClient();
 
 // Use Redis as cache store
 const cache = CacheManager.fromStore<User>(
-  new Keyv({
-    store: new KeyvRedis(redisClient)
-  })
+	new Keyv({
+		store: new KeyvRedis(redisClient),
+	})
 );
 
 await cache.set('user:123', userData);
@@ -145,17 +147,17 @@ import KeyvRedis from '@keyv/redis';
 
 // Create a multi-layer cache: LRU (L1) → Redis (L2)
 const cache = new CacheManager<User>({
-  stores: [
-    // L1: Fast in-memory cache
-    new Keyv({
-      store: new LRUCache({ max: 500, ttl: 60000 })
-    }),
-    // L2: Shared Redis cache
-    new Keyv({
-      store: new KeyvRedis(redisClient)
-    })
-  ],
-  ttl: 300000 // 5 minutes default TTL
+	stores: [
+		// L1: Fast in-memory cache
+		new Keyv({
+			store: new LRUCache({ max: 500, ttl: 60000 }),
+		}),
+		// L2: Shared Redis cache
+		new Keyv({
+			store: new KeyvRedis(redisClient),
+		}),
+	],
+	ttl: 300000, // 5 minutes default TTL
 });
 
 // Get checks L1 first, then L2, populates higher levels on hit
@@ -170,26 +172,26 @@ Track cache performance and errors:
 import { AsyncCacheManager } from '@md-oss/cache';
 
 const cache = new AsyncCacheManager({
-  stores: [new Keyv()],
-  ttl: 60000,
-  dataFunction: async (key: string) => {
-    const data = await fetchExpensiveData(key);
-    return data;
-  },
-  callbacks: {
-    onStart: (key) => {
-      console.log(`Fetching data for ${key}`);
-    },
-    onEnd: (key, duration) => {
-      console.log(`Fetch took ${duration}ms for ${key}`);
-    },
-    onSuccess: (key, value) => {
-      console.log(`Successfully cached ${key}`);
-    },
-    onError: (key, error) => {
-      console.error(`Error fetching ${key}:`, error);
-    }
-  }
+	stores: [new Keyv()],
+	ttl: 60000,
+	dataFunction: async (key: string) => {
+		const data = await fetchExpensiveData(key);
+		return data;
+	},
+	callbacks: {
+		onStart: (key) => {
+			console.log(`Fetching data for ${key}`);
+		},
+		onEnd: (key, duration) => {
+			console.log(`Fetch took ${duration}ms for ${key}`);
+		},
+		onSuccess: (key, value) => {
+			console.log(`Successfully cached ${key}`);
+		},
+		onError: (key, error) => {
+			console.error(`Error fetching ${key}:`, error);
+		},
+	},
 });
 
 // Check async metadata
@@ -207,25 +209,25 @@ import { CacheManager } from '@md-oss/cache';
 const cache = CacheManager.fromStore<string>(new LRUCache({ max: 100 }));
 
 cache.on('set', ({ key, value, error }) => {
-  if (!error) {
-    console.log(`Cached: ${key} = ${value}`);
-  }
+	if (!error) {
+		console.log(`Cached: ${key} = ${value}`);
+	}
 });
 
 cache.on('del', ({ key, error }) => {
-  if (!error) {
-    console.log(`Deleted: ${key}`);
-  }
+	if (!error) {
+		console.log(`Deleted: ${key}`);
+	}
 });
 
 cache.on('clear', () => {
-  console.log('Cache cleared');
+	console.log('Cache cleared');
 });
 
 cache.on('refresh', ({ key, error }) => {
-  if (!error) {
-    console.log(`Refreshed: ${key}`);
-  }
+	if (!error) {
+		console.log(`Refreshed: ${key}`);
+	}
 });
 ```
 
@@ -237,9 +239,9 @@ const users = await cache.mget(['user:1', 'user:2', 'user:3']);
 
 // Set multiple keys
 await cache.mset([
-  { key: 'user:1', value: user1, ttl: 60000 },
-  { key: 'user:2', value: user2, ttl: 60000 },
-  { key: 'user:3', value: user3, ttl: 60000 }
+	{ key: 'user:1', value: user1, ttl: 60000 },
+	{ key: 'user:2', value: user2, ttl: 60000 },
+	{ key: 'user:3', value: user3, ttl: 60000 },
 ]);
 
 // Delete multiple keys
@@ -252,12 +254,12 @@ Wrap expensive operations with automatic caching:
 
 ```typescript
 const result = await cache.wrap(
-  'expensive-computation',
-  async () => {
-    // Only runs on cache miss
-    return await performExpensiveComputation();
-  },
-  60000 // TTL in milliseconds
+	'expensive-computation',
+	async () => {
+		// Only runs on cache miss
+		return await performExpensiveComputation();
+	},
+	60000 // TTL in milliseconds
 );
 ```
 
@@ -269,17 +271,17 @@ const result = await cache.wrap(
 import { AsyncCacheManager } from '@md-oss/cache';
 
 const apiCache = new AsyncCacheManager<ApiResponse>({
-  stores: [new Keyv()],
-  ttl: 300000, // 5 minutes
-  dataFunction: async (endpoint: string) => {
-    const response = await fetch(endpoint);
-    return response.json();
-  }
+	stores: [new Keyv()],
+	ttl: 300000, // 5 minutes
+	dataFunction: async (endpoint: string) => {
+		const response = await fetch(endpoint);
+		return response.json();
+	},
 });
 
 app.get('/api/proxy/:path', async (req, res) => {
-  const data = await apiCache.get(req.params.path);
-  res.json(data);
+	const data = await apiCache.get(req.params.path);
+	res.json(data);
 });
 ```
 
@@ -287,18 +289,18 @@ app.get('/api/proxy/:path', async (req, res) => {
 
 ```typescript
 const userCache = new AsyncCacheManager<User>({
-  stores: [
-    new Keyv({ store: new LRUCache({ max: 1000, ttl: 60000 }) }),
-    new Keyv({ store: new KeyvRedis(redisClient) })
-  ],
-  ttl: 600000, // 10 minutes
-  dataFunction: async (userId: string) => {
-    return await db.users.findUnique({ where: { id: userId } });
-  }
+	stores: [
+		new Keyv({ store: new LRUCache({ max: 1000, ttl: 60000 }) }),
+		new Keyv({ store: new KeyvRedis(redisClient) }),
+	],
+	ttl: 600000, // 10 minutes
+	dataFunction: async (userId: string) => {
+		return await db.users.findUnique({ where: { id: userId } });
+	},
 });
 
 async function getUser(id: string) {
-  return userCache.get(id);
+	return userCache.get(id);
 }
 ```
 
@@ -306,15 +308,15 @@ async function getUser(id: string) {
 
 ```typescript
 const sessionCache = CacheManager.fromStore<Session>(
-  new Keyv({ store: new KeyvRedis(redisClient) })
+	new Keyv({ store: new KeyvRedis(redisClient) })
 );
 
 async function getSession(sessionId: string) {
-  return sessionCache.get(`session:${sessionId}`);
+	return sessionCache.get(`session:${sessionId}`);
 }
 
 async function createSession(sessionId: string, data: Session) {
-  await sessionCache.set(`session:${sessionId}`, data, 3600000); // 1 hour
+	await sessionCache.set(`session:${sessionId}`, data, 3600000); // 1 hour
 }
 ```
 
@@ -322,19 +324,19 @@ async function createSession(sessionId: string, data: Session) {
 
 ```typescript
 const rateLimitCache = CacheManager.fromStore<number>(
-  new LRUCache({ max: 10000, ttl: 60000 })
+	new LRUCache({ max: 10000, ttl: 60000 })
 );
 
 async function checkRateLimit(userId: string): Promise<boolean> {
-  const key = `rate:${userId}`;
-  const count = (await rateLimitCache.get(key)) ?? 0;
-  
-  if (count >= 100) {
-    return false; // Rate limit exceeded
-  }
-  
-  await rateLimitCache.set(key, count + 1);
-  return true;
+	const key = `rate:${userId}`;
+	const count = (await rateLimitCache.get(key)) ?? 0;
+
+	if (count >= 100) {
+		return false; // Rate limit exceeded
+	}
+
+	await rateLimitCache.set(key, count + 1);
+	return true;
 }
 ```
 
@@ -342,17 +344,17 @@ async function checkRateLimit(userId: string): Promise<boolean> {
 
 ```typescript
 const computeCache = new AsyncCacheManager<number>({
-  stores: [new Keyv()],
-  ttl: 3600000, // 1 hour
-  dataFunction: async (key: string) => {
-    const [start, end] = key.split(':');
-    return await calculateComplexMetrics(Number(start), Number(end));
-  }
+	stores: [new Keyv()],
+	ttl: 3600000, // 1 hour
+	dataFunction: async (key: string) => {
+		const [start, end] = key.split(':');
+		return await calculateComplexMetrics(Number(start), Number(end));
+	},
 });
 
 async function getMetrics(startDate: Date, endDate: Date) {
-  const key = `${startDate.getTime()}:${endDate.getTime()}`;
-  return computeCache.get(key);
+	const key = `${startDate.getTime()}:${endDate.getTime()}`;
+	return computeCache.get(key);
 }
 ```
 
@@ -361,7 +363,9 @@ async function getMetrics(startDate: Date, endDate: Date) {
 Track cache performance:
 
 ```typescript
-const cache = new AsyncCacheManager({ /* ... */ });
+const cache = new AsyncCacheManager({
+	/* ... */
+});
 
 // Basic metadata
 console.log(cache.metadata);
@@ -383,7 +387,8 @@ console.log(cache.metadata);
 // }
 
 // Calculate hit rate
-const hitRate = cache.metadata.hits / (cache.metadata.hits + cache.metadata.misses);
+const hitRate =
+	cache.metadata.hits / (cache.metadata.hits + cache.metadata.misses);
 console.log(`Cache hit rate: ${(hitRate * 100).toFixed(2)}%`);
 ```
 
@@ -398,16 +403,16 @@ console.log(`Cache hit rate: ${(hitRate * 100).toFixed(2)}%`);
 
 ```typescript
 // Use appropriate TTLs
-const shortTTL = 60000;     // 1 minute for volatile data
-const mediumTTL = 600000;   // 10 minutes for regular data
-const longTTL = 3600000;    // 1 hour for stable data
+const shortTTL = 60000; // 1 minute for volatile data
+const mediumTTL = 600000; // 10 minutes for regular data
+const longTTL = 3600000; // 1 hour for stable data
 
 // Layer caches appropriately
 const cache = new CacheManager({
-  stores: [
-    new Keyv({ store: new LRUCache({ max: 100, ttl: shortTTL }) }),  // Hot cache
-    new Keyv({ store: new KeyvRedis(redis), ttl: longTTL })         // Warm cache
-  ]
+	stores: [
+		new Keyv({ store: new LRUCache({ max: 100, ttl: shortTTL }) }), // Hot cache
+		new Keyv({ store: new KeyvRedis(redis), ttl: longTTL }), // Warm cache
+	],
 });
 
 // Use promise caching for expensive operations
@@ -436,6 +441,7 @@ const result = await promiseCache.get(() => expensiveOperation());
 ### AsyncCacheManager
 
 Extends `CacheManager` with:
+
 - `dataFunction` - Automatic data fetching on cache miss
 - `callbacks` - Lifecycle callbacks (onStart, onEnd, onSuccess, onError)
 - Additional metadata tracking for async operations
@@ -455,12 +461,12 @@ Extends `CacheManager` with:
 
 ```typescript
 import type {
-  AbstractCache,
-  CacheManagerMetadata,
-  AsyncCacheManagerMetadata,
-  WithCacheDetails,
-  SetCacheArguments,
-  LRUArgs
+	AbstractCache,
+	CacheManagerMetadata,
+	AsyncCacheManagerMetadata,
+	WithCacheDetails,
+	SetCacheArguments,
+	LRUArgs,
 } from '@md-oss/cache';
 ```
 

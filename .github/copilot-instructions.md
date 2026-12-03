@@ -85,16 +85,16 @@ resolveSlot<T extends object>(
 
 ```ts
 type MyComponentProps = {
-  className?: string;
-  classNames?: {
-    title?: string;
-    description?: string;
-  };
-  slotProps?: {
-    container?: WithAsComponent<React.HTMLAttributes<HTMLDivElement>>;
-    title?: WithAsComponent<React.HTMLAttributes<HTMLHeadingElement>>;
-    description?: WithAsComponent<React.HTMLAttributes<HTMLParagraphElement>>;
-  };
+	className?: string;
+	classNames?: {
+		title?: string;
+		description?: string;
+	};
+	slotProps?: {
+		container?: WithAsComponent<React.HTMLAttributes<HTMLDivElement>>;
+		title?: WithAsComponent<React.HTMLAttributes<HTMLHeadingElement>>;
+		description?: WithAsComponent<React.HTMLAttributes<HTMLParagraphElement>>;
+	};
 };
 ```
 

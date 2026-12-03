@@ -69,6 +69,7 @@ function prepareFixture(preserveList, preserveDocs, verify) {
 			...tracked,
 			'scripts/node/configure-template-docs.mjs',
 			'scripts/bash/template/no-docs-home-layout.txt',
+			'tests/workspace-packages.test.mjs',
 		]) {
 			const source = join(root, file);
 			if (!existsSync(source)) continue;
@@ -109,7 +110,75 @@ function prepareFixture(preserveList, preserveDocs, verify) {
 	}
 }
 
+function cleanupTestScript(testScript, retainRootTest = false) {
+	const directory = mkdtempSync(join(tmpdir(), 'template-cleanup-test-'));
+	try {
+		for (const path of [
+			'.github',
+			'scripts/bash/template',
+			'test-bin',
+			'tests',
+		]) {
+			mkdirSync(join(directory, path), { recursive: true });
+		}
+		for (const file of [
+			'scripts/bash/lib.sh',
+			'scripts/bash/template/cleanup.sh',
+		]) {
+			copyFileSync(join(root, file), join(directory, file));
+		}
+		copyFileSync(
+			join(root, '.github/.template-ignore'),
+			join(directory, '.github/.template-ignore')
+		);
+		writeFileSync(
+			join(directory, 'package.json'),
+			JSON.stringify({ scripts: { test: testScript } })
+		);
+		for (const file of [
+			'prepare-template-workflow.test.mjs',
+			'workspace-packages.test.mjs',
+		]) {
+			writeFileSync(join(directory, 'tests', file), '');
+		}
+		if (retainRootTest) {
+			writeFileSync(join(directory, 'tests/retained.test.mjs'), '');
+		}
+		const npx = join(directory, 'test-bin/npx');
+		writeFileSync(npx, '#!/bin/sh\nexit 0\n');
+		chmodSync(npx, 0o755);
+		execFileSync('bash', ['scripts/bash/template/cleanup.sh'], {
+			cwd: directory,
+			env: {
+				...process.env,
+				PATH: `${join(directory, 'test-bin')}:${process.env.PATH}`,
+			},
+			stdio: 'pipe',
+		});
+		return JSON.parse(readFileSync(join(directory, 'package.json'))).scripts
+			.test;
+	} finally {
+		rmSync(directory, { recursive: true, force: true });
+	}
+}
+
 describe('prepare-template workflow', () => {
+	it('removes only the template test runner when no root tests remain', () => {
+		for (const script of [
+			'turbo run test; tsx --test tests/*.test.mjs',
+			'tsx --test tests/*.test.mjs && turbo run test',
+			'tsx --test tests/*.test.mjs && exit && turbo run test',
+		]) {
+			assert.equal(cleanupTestScript(script), 'turbo run test');
+		}
+		const customScript = 'tsx --test tests/*.test.mjs && npm run custom';
+		assert.equal(cleanupTestScript(customScript), customScript);
+		assert.equal(
+			cleanupTestScript('tsx --test tests/*.test.mjs && turbo run test', true),
+			'tsx --test tests/*.test.mjs && turbo run test'
+		);
+	});
+
 	it('exposes both UI packages within the dispatch input limit', () => {
 		assert.ok(inputs.includes('      vendor-admin-ui:'));
 		assert.ok(inputs.includes('      vendor-auth-ui:'));
@@ -168,6 +237,7 @@ describe('prepare-template workflow', () => {
 				'packages/design-system/docs',
 				'docs',
 				'tests/prepare-template-workflow.test.mjs',
+				'tests/workspace-packages.test.mjs',
 			]) {
 				assert.equal(existsSync(join(directory, path)), false, path);
 			}

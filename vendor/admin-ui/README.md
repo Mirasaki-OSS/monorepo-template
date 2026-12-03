@@ -36,7 +36,10 @@ Wrap the application in the appropriate nuqs adapter, for example `NuqsAdapter` 
 import { DataTable } from '@md-oss/admin-ui/components/data-table/data-table';
 import { DataTableColumnHeader } from '@md-oss/admin-ui/components/data-table/data-table-column-header';
 import { DataTableToolbar } from '@md-oss/admin-ui/components/data-table/data-table-toolbar';
-import { dataTableFeatures, useDataTable } from '@md-oss/admin-ui/hooks/use-data-table';
+import {
+	dataTableFeatures,
+	useDataTable,
+} from '@md-oss/admin-ui/hooks/use-data-table';
 import { columnMeta } from '@md-oss/admin-ui/lib/data-table';
 import type { ColumnDef } from '@md-oss/admin-ui/types/data-table';
 
@@ -46,13 +49,25 @@ const columns: ColumnDef<User>[] = [
 	{
 		id: 'name',
 		accessorKey: 'name',
-		header: ({ column }) => <DataTableColumnHeader column={column} label="Name" />,
-		meta: columnMeta({ label: 'Name', variant: 'text', placeholder: 'Search names' }),
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} label="Name" />
+		),
+		meta: columnMeta({
+			label: 'Name',
+			variant: 'text',
+			placeholder: 'Search names',
+		}),
 		enableColumnFilter: true,
 	},
 ];
 
-export function UsersTable({ users, pageCount }: { users: User[]; pageCount: number }) {
+export function UsersTable({
+	users,
+	pageCount,
+}: {
+	users: User[];
+	pageCount: number;
+}) {
 	const { table } = useDataTable({
 		data: users,
 		columns,

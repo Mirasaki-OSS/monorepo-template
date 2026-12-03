@@ -15,6 +15,7 @@ TRUSTED_PROXIES="allow:cloudflare:1"
 ```
 
 The app will:
+
 1. Fetch Cloudflare's official IP list from https://www.cloudflare.com/ips/ at startup
 2. Cache the results for 24 hours (following Cloudflare's recommendation)
 3. Automatically use the cached list for subsequent requests

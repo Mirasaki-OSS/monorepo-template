@@ -53,9 +53,15 @@ export function Providers({ children }: { children: ReactNode }) {
 				<AuthProvider
 					authClient={authClient}
 					queryClient={queryClient}
-					basePaths={{ auth: '/auth', settings: '/settings', organization: '/organization' }}
+					basePaths={{
+						auth: '/auth',
+						settings: '/settings',
+						organization: '/organization',
+					}}
 					Link={Link}
-					navigate={({ to, replace }) => replace ? router.replace(to) : router.push(to)}
+					navigate={({ to, replace }) =>
+						replace ? router.replace(to) : router.push(to)
+					}
 					emailAndPassword={{ enabled: true }}
 					plugins={[magicLinkPlugin()]}
 				>
@@ -85,7 +91,11 @@ you want backend callbacks to use it.
 import { AuthPage } from '@md-oss/auth-ui/components/auth/pages/auth-page';
 import { notFound } from 'next/navigation';
 
-export default async function Page({ params }: { params: Promise<{ path: string }> }) {
+export default async function Page({
+	params,
+}: {
+	params: Promise<{ path: string }>;
+}) {
 	const { path } = await params;
 	return <AuthPage path={path} notFound={notFound} />;
 }
@@ -95,19 +105,23 @@ For settings, render `SettingsPage` from `components/auth/pages/settings-page` w
 
 Render `UserButton` from `components/auth/user/user-button` inside the provider for an account menu. Its `links` option adds custom menu entries and `hideSettings` hides the built-in settings link.
 
+Custom additional-field renderers receive the current `value`, `onChange`,
+`onBlur`, and validation state. Call `onChange` with the typed value and
+`onBlur` when the field loses focus; the form submits the controlled value.
+
 ## UI plugins
 
 Import plugin factories from `lib/auth` and pass them to `AuthProvider`:
 
-| Entrypoint | UI feature |
-| --- | --- |
-| `api-key-plugin` | Create and manage API keys |
-| `passkey-plugin` | Sign in and manage passkeys |
-| `magic-link-plugin` | Magic-link sign-in |
-| `username-plugin` | Username sign-in and profile fields |
-| `theme-plugin` | Appearance settings and user-menu theme controls |
-| `clear-user-sessions-plugin` | Clear sessions in account settings |
-| `delete-user-plugin` | Account deletion |
+| Entrypoint                   | UI feature                                       |
+| ---------------------------- | ------------------------------------------------ |
+| `api-key-plugin`             | Create and manage API keys                       |
+| `passkey-plugin`             | Sign in and manage passkeys                      |
+| `magic-link-plugin`          | Magic-link sign-in                               |
+| `username-plugin`            | Username sign-in and profile fields              |
+| `theme-plugin`               | Appearance settings and user-menu theme controls |
+| `clear-user-sessions-plugin` | Clear sessions in account settings               |
+| `delete-user-plugin`         | Account deletion                                 |
 
 For `themePlugin`, pass a `useTheme` hook (for example from `next-themes`) or a live `theme` and `setTheme` pair. If combining `clearUserSessionsPlugin` and `deleteUserPlugin`, register the sessions plugin first so its control appears in the danger zone.
 

@@ -69,10 +69,7 @@ await emailService.sendMagicLinkEmail(
 You can import the shared verification base template directly:
 
 ```ts
-import {
-	VerificationEmail,
-	type VerificationEmailProps,
-} from '@md-oss/email';
+import { VerificationEmail, type VerificationEmailProps } from '@md-oss/email';
 ```
 
 ## API Surface

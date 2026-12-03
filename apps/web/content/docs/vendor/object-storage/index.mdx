@@ -12,24 +12,28 @@ default; writes require the authenticated owner.
 ```ts
 import { createObjectStorageRouter } from '@md-oss/api';
 import {
-  createObjectStorage,
-  extendAvatarStorageConfig,
+	createObjectStorage,
+	extendAvatarStorageConfig,
 } from '@md-oss/object-storage/server';
 
 const storage = createObjectStorage({
-  avatars: extendAvatarStorageConfig({
-    maxSize: 2 * 1024 * 1024,
-    resolvers: { directory: () => 'uploads/avatars' },
-  }),
+	avatars: extendAvatarStorageConfig({
+		maxSize: 2 * 1024 * 1024,
+		resolvers: { directory: () => 'uploads/avatars' },
+	}),
 });
 
-app.route('/api/v1/storage', createObjectStorageRouter({
-  storage,
-  baseUrl: 'https://api.example.com/api/v1/storage',
-  allowedOrigin: 'https://web.example.com',
-  getUserId: async (context) =>
-    (await auth.api.getSession({ headers: context.req.raw.headers }))?.user.id ?? null,
-}));
+app.route(
+	'/api/v1/storage',
+	createObjectStorageRouter({
+		storage,
+		baseUrl: 'https://api.example.com/api/v1/storage',
+		allowedOrigin: 'https://web.example.com',
+		getUserId: async (context) =>
+			(await auth.api.getSession({ headers: context.req.raw.headers }))?.user
+				.id ?? null,
+	})
+);
 ```
 
 `baseUrl` must be a trusted, externally reachable URL, not a request Host
@@ -59,20 +63,20 @@ Public URLs are not secrets and must not be used for sensitive images.
 
 ```tsx
 import {
-  createObjectStorageClient,
-  ObjectStorageUpload,
+	createObjectStorageClient,
+	ObjectStorageUpload,
 } from '@md-oss/object-storage/client';
 
 const avatars = createObjectStorageClient({
-  baseUrl: 'https://api.example.com/api/v1/storage',
-  profile: 'avatars',
+	baseUrl: 'https://api.example.com/api/v1/storage',
+	profile: 'avatars',
 });
 
 <ObjectStorageUpload
-  client={avatars}
-  label="Upload avatar"
-  onUploaded={(url) => saveUserImage(url)}
-  onError={(error) => console.error(error)}
+	client={avatars}
+	label="Upload avatar"
+	onUploaded={(url) => saveUserImage(url)}
+	onError={(error) => console.error(error)}
 />;
 ```
 

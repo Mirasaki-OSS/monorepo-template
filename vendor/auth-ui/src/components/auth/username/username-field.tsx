@@ -1,9 +1,9 @@
 'use client';
 
+import type { AdditionalFieldRenderProps } from '@better-auth-ui/core';
 import type { UsernameAuthClient } from '@better-auth-ui/core/plugins/username';
 import { useAuth, useAuthPlugin } from '@better-auth-ui/react';
 import { useIsUsernameAvailable } from '@better-auth-ui/react/plugins/username';
-import type { AdditionalFieldProps } from '@md-oss/auth-ui/components/auth/additional-field';
 import { usernamePluginRef } from '@md-oss/auth-ui/lib/auth/plugin-refs';
 import { Field, FieldError } from '@md-oss/design-system/components/ui/field';
 import {
@@ -26,8 +26,13 @@ import { useState } from 'react';
 export function UsernameField({
 	name,
 	field,
+	value,
+	onBlur,
+	onChange,
+	isInvalid,
+	errors,
 	isPending,
-}: AdditionalFieldProps) {
+}: AdditionalFieldRenderProps) {
 	const { authClient } = useAuth();
 	const {
 		localization,
@@ -37,8 +42,8 @@ export function UsernameField({
 	} = useAuthPlugin(usernamePluginRef);
 
 	const currentUsername = String(field.defaultValue ?? '');
-	const [value, setValue] = useState(currentUsername);
 	const [error, setError] = useState<string>();
+	const username = String(value ?? '');
 
 	const {
 		mutate: requestAvailability,
@@ -63,7 +68,7 @@ export function UsernameField({
 	);
 
 	function handleChange(next: string) {
-		setValue(next);
+		onChange(next);
 		setError(undefined);
 		resetAvailability();
 
@@ -73,10 +78,12 @@ export function UsernameField({
 	}
 
 	const isCheckingAvailability =
-		!!checkAvailability && !!value.trim() && value.trim() !== currentUsername;
+		!!checkAvailability &&
+		!!username.trim() &&
+		username.trim() !== currentUsername;
 
 	return (
-		<Field data-invalid={!!error}>
+		<Field data-invalid={!!error || isInvalid}>
 			<Label htmlFor={name}>{field.label}</Label>
 
 			<InputGroup>
@@ -90,13 +97,14 @@ export function UsernameField({
 					disabled={isPending}
 					required={field.required}
 					readOnly={field.readOnly}
-					value={value}
+					value={username}
 					onChange={(e) => handleChange(e.target.value)}
+					onBlur={onBlur}
 					onInvalid={(e) => {
 						e.preventDefault();
 						setError((e.target as HTMLInputElement).validationMessage);
 					}}
-					aria-invalid={!!error}
+					aria-invalid={!!error || isInvalid}
 					placeholder={field.placeholder}
 				/>
 
@@ -122,7 +130,9 @@ export function UsernameField({
 				)}
 			</InputGroup>
 
-			<FieldError>{error}</FieldError>
+			<FieldError>
+				{error ?? (isInvalid ? errors?.map(String).join(', ') : undefined)}
+			</FieldError>
 		</Field>
 	);
 }

@@ -1,6 +1,5 @@
 'use client';
 
-import { runHandlerAndContinue } from '@md-oss/design-system/components/ui/extended/inline-edit/shared';
 import {
 	Select,
 	SelectContent,
@@ -16,6 +15,7 @@ import {
 } from '@md-oss/design-system/lib/utils';
 import { PencilIcon } from 'lucide-react';
 import React from 'react';
+import { runHandlerAndContinue } from './shared';
 
 export type InlineSelectOption = {
 	label: React.ReactNode;

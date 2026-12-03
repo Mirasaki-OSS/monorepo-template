@@ -67,9 +67,9 @@ import type { BaseMigrationContext } from '@md-oss/migrations';
 import type { PrismaClient } from '@prisma/client';
 
 export type AppMigrationContext = BaseMigrationContext & {
-  prisma: PrismaClient;
-  storage?: StorageService;
-  cache?: CacheService;
+	prisma: PrismaClient;
+	storage?: StorageService;
+	cache?: CacheService;
 };
 ```
 
@@ -81,19 +81,16 @@ import { MigrationRegistry, MigrationRunner } from '@md-oss/migrations';
 import type { AppMigrationContext } from './types';
 
 export const registry = new MigrationRegistry<AppMigrationContext>({
-  debug: process.env.NODE_ENV === 'development',
+	debug: process.env.NODE_ENV === 'development',
 });
 
 export const runner = new MigrationRunner(registry);
 
 // Auto-discover migrations from directory
-await registry.discoverFrom(
-  path.join(__dirname, './migrations'),
-  {
-    pattern: /\.migration\.(ts|js)$/,
-    recursive: true,
-  }
-);
+await registry.discoverFrom(path.join(__dirname, './migrations'), {
+	pattern: /\.migration\.(ts|js)$/,
+	recursive: true,
+});
 ```
 
 ## Creating Migrations
@@ -106,35 +103,35 @@ import type { Migration } from '@md-oss/migrations';
 import type { AppMigrationContext } from './types';
 
 export const myMigration: Migration<AppMigrationContext> = {
-  name: 'unique-migration-name',
-  description: 'Human-readable description',
-  
-  isCompleted: async (ctx) => {
-    // Return true if migration already ran
-  },
-  
-  markComplete: async (ctx, result) => {
-    // Save completion state
-  },
-  
-  markFailed: async (ctx, error) => {
-    // Save failure state
-  },
-  
-  up: async (ctx) => {
-    // Do the actual work
-  },
-  
-  // Optional
-  down: async (ctx) => {
-    // Undo the work
-  },
-  
-  // Optional
-  validate: async (ctx) => {
-    // Check prerequisites
-    return { valid: true };
-  },
+	name: 'unique-migration-name',
+	description: 'Human-readable description',
+
+	isCompleted: async (ctx) => {
+		// Return true if migration already ran
+	},
+
+	markComplete: async (ctx, result) => {
+		// Save completion state
+	},
+
+	markFailed: async (ctx, error) => {
+		// Save failure state
+	},
+
+	up: async (ctx) => {
+		// Do the actual work
+	},
+
+	// Optional
+	down: async (ctx) => {
+		// Undo the work
+	},
+
+	// Optional
+	validate: async (ctx) => {
+		// Check prerequisites
+		return { valid: true };
+	},
 };
 ```
 
@@ -246,50 +243,54 @@ import { runner } from '@/migrations';
 import { prisma } from '@mirasaki/database/client';
 
 export const migrationsRouter = createTRPCRouter({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const status = await runner.getStatus({ 
-      prisma,
-      triggeredBy: ctx.session.user.id,
-    });
-    return status;
-  }),
+	list: protectedProcedure.query(async ({ ctx }) => {
+		const status = await runner.getStatus({
+			prisma,
+			triggeredBy: ctx.session.user.id,
+		});
+		return status;
+	}),
 
-  run: protectedProcedure
-    .input(z.object({
-      name: z.string(),
-      dryRun: z.boolean().default(false),
-    }))
-    .mutation(async ({ input, ctx }) => {
-      const result = await runner.run(input.name, {
-        prisma,
-        dryRun: input.dryRun,
-        triggeredBy: ctx.session.user.id,
-      });
-      return result;
-    }),
+	run: protectedProcedure
+		.input(
+			z.object({
+				name: z.string(),
+				dryRun: z.boolean().default(false),
+			})
+		)
+		.mutation(async ({ input, ctx }) => {
+			const result = await runner.run(input.name, {
+				prisma,
+				dryRun: input.dryRun,
+				triggeredBy: ctx.session.user.id,
+			});
+			return result;
+		}),
 
-  runPending: protectedProcedure
-    .input(z.object({
-      dryRun: z.boolean().default(false),
-    }))
-    .mutation(async ({ input, ctx }) => {
-      const results = await runner.runPending({
-        prisma,
-        dryRun: input.dryRun,
-        triggeredBy: ctx.session.user.id,
-      });
-      return results;
-    }),
+	runPending: protectedProcedure
+		.input(
+			z.object({
+				dryRun: z.boolean().default(false),
+			})
+		)
+		.mutation(async ({ input, ctx }) => {
+			const results = await runner.runPending({
+				prisma,
+				dryRun: input.dryRun,
+				triggeredBy: ctx.session.user.id,
+			});
+			return results;
+		}),
 
-  rollback: protectedProcedure
-    .input(z.object({ name: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      const result = await runner.rollback(input.name, {
-        prisma,
-        triggeredBy: ctx.session.user.id,
-      });
-      return result;
-    }),
+	rollback: protectedProcedure
+		.input(z.object({ name: z.string() }))
+		.mutation(async ({ input, ctx }) => {
+			const result = await runner.rollback(input.name, {
+				prisma,
+				triggeredBy: ctx.session.user.id,
+			});
+			return result;
+		}),
 });
 ```
 
@@ -301,25 +302,25 @@ import { runner } from '@/migrations';
 import { prisma } from '@mirasaki/database/client';
 
 async function startServer() {
-  // Run pending migrations before starting
-  console.log('Running pending migrations...');
-  
-  try {
-    await runner.runPending(
-      { prisma },
-      { 
-        skipCompleted: true,
-        continueOnError: false,
-      }
-    );
-    console.log('✓ Migrations complete');
-  } catch (error) {
-    console.error('✗ Migration failed:', error);
-    process.exit(1);
-  }
+	// Run pending migrations before starting
+	console.log('Running pending migrations...');
 
-  // Start server...
-  app.listen(3000);
+	try {
+		await runner.runPending(
+			{ prisma },
+			{
+				skipCompleted: true,
+				continueOnError: false,
+			}
+		);
+		console.log('✓ Migrations complete');
+	} catch (error) {
+		console.error('✗ Migration failed:', error);
+		process.exit(1);
+	}
+
+	// Start server...
+	app.listen(3000);
 }
 ```
 
@@ -336,45 +337,45 @@ const migrationName = args[1];
 const dryRun = args.includes('--dry-run');
 
 async function main() {
-  switch (command) {
-    case 'run':
-      if (migrationName) {
-        await runner.run(migrationName, { prisma, dryRun });
-      } else {
-        await runner.runPending({ prisma, dryRun });
-      }
-      break;
+	switch (command) {
+		case 'run':
+			if (migrationName) {
+				await runner.run(migrationName, { prisma, dryRun });
+			} else {
+				await runner.runPending({ prisma, dryRun });
+			}
+			break;
 
-    case 'rollback':
-      if (!migrationName) {
-        throw new Error('Migration name required for rollback');
-      }
-      await runner.rollback(migrationName, { prisma, dryRun });
-      break;
+		case 'rollback':
+			if (!migrationName) {
+				throw new Error('Migration name required for rollback');
+			}
+			await runner.rollback(migrationName, { prisma, dryRun });
+			break;
 
-    case 'status':
-      const status = await runner.getStatus({ prisma });
-      console.log(JSON.stringify(status, null, 2));
-      break;
+		case 'status':
+			const status = await runner.getStatus({ prisma });
+			console.log(JSON.stringify(status, null, 2));
+			break;
 
-    case 'list':
-      const names = registry.getNames();
-      console.log('Available migrations:');
-      names.forEach(name => console.log(`  - ${name}`));
-      break;
+		case 'list':
+			const names = registry.getNames();
+			console.log('Available migrations:');
+			names.forEach((name) => console.log(`  - ${name}`));
+			break;
 
-    default:
-      console.log('Usage:');
-      console.log('  pnpm migrate run [name] [--dry-run]');
-      console.log('  pnpm migrate rollback <name> [--dry-run]');
-      console.log('  pnpm migrate status');
-      console.log('  pnpm migrate list');
-  }
+		default:
+			console.log('Usage:');
+			console.log('  pnpm migrate run [name] [--dry-run]');
+			console.log('  pnpm migrate rollback <name> [--dry-run]');
+			console.log('  pnpm migrate status');
+			console.log('  pnpm migrate list');
+	}
 }
 
 main()
-  .catch(console.error)
-  .finally(() => prisma.$disconnect());
+	.catch(console.error)
+	.finally(() => prisma.$disconnect());
 ```
 
 ```bash
@@ -408,20 +409,20 @@ import { runner } from '@/migrations';
 const app = express();
 
 app.post('/api/migrations/run', async (req, res) => {
-  try {
-    const { name, dryRun } = req.body;
-    
-    const result = await runner.run(name, {
-      prisma,
-      dryRun: dryRun || false,
-    });
-    
-    res.json(result);
-  } catch (error) {
-    res.status(500).json({ 
-      error: error instanceof Error ? error.message : 'Unknown error' 
-    });
-  }
+	try {
+		const { name, dryRun } = req.body;
+
+		const result = await runner.run(name, {
+			prisma,
+			dryRun: dryRun || false,
+		});
+
+		res.json(result);
+	} catch (error) {
+		res.status(500).json({
+			error: error instanceof Error ? error.message : 'Unknown error',
+		});
+	}
 });
 ```
 
@@ -434,21 +435,21 @@ import { runner } from '@/migrations';
 import { prisma } from '@mirasaki/database/client';
 
 export async function POST(request: NextRequest) {
-  const { name, dryRun } = await request.json();
+	const { name, dryRun } = await request.json();
 
-  try {
-    const result = await runner.run(name, {
-      prisma,
-      dryRun: dryRun || false,
-    });
+	try {
+		const result = await runner.run(name, {
+			prisma,
+			dryRun: dryRun || false,
+		});
 
-    return NextResponse.json(result);
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
-  }
+		return NextResponse.json(result);
+	} catch (error) {
+		return NextResponse.json(
+			{ error: error instanceof Error ? error.message : 'Unknown error' },
+			{ status: 500 }
+		);
+	}
 }
 ```
 
@@ -459,8 +460,8 @@ export async function POST(request: NextRequest) {
 ```typescript
 // Test first
 const preview = await runner.run('my-migration', {
-  prisma,
-  dryRun: true,
+	prisma,
+	dryRun: true,
 });
 
 // Review preview, then execute
@@ -473,86 +474,86 @@ const result = await runner.run('my-migration', { prisma });
 import { MigrationProgress } from '@md-oss/migrations';
 
 up: async (ctx) => {
-  const items = await fetchItems();
-  const progress = new MigrationProgress(ctx.logger, items.length);
-  
-  for (const item of items) {
-    await processItem(item);
-    progress.increment();
-  }
-  
-  progress.complete();
-}
+	const items = await fetchItems();
+	const progress = new MigrationProgress(ctx.logger, items.length);
+
+	for (const item of items) {
+		await processItem(item);
+		progress.increment();
+	}
+
+	progress.complete();
+};
 ```
 
 ### 3. Handle Errors Gracefully
 
 ```typescript
 up: async (ctx) => {
-  const errors = [];
-  
-  for (const item of items) {
-    try {
-      await processItem(item);
-    } catch (error) {
-      ctx.logger.error(`Failed to process ${item.id}`, { error });
-      errors.push({ item, error });
-    }
-  }
-  
-  if (errors.length > items.length * 0.1) {
-    throw new Error(`Too many failures: ${errors.length}/${items.length}`);
-  }
-}
+	const errors = [];
+
+	for (const item of items) {
+		try {
+			await processItem(item);
+		} catch (error) {
+			ctx.logger.error(`Failed to process ${item.id}`, { error });
+			errors.push({ item, error });
+		}
+	}
+
+	if (errors.length > items.length * 0.1) {
+		throw new Error(`Too many failures: ${errors.length}/${items.length}`);
+	}
+};
 ```
 
 ### 4. Add Validation
 
 ```typescript
 validate: async (ctx) => {
-  const warnings = [];
-  
-  // Check data size
-  const count = await ctx.prisma.user.count();
-  if (count > 10000) {
-    warnings.push('Large dataset - this will take time');
-  }
-  
-  // Check prerequisites
-  if (!process.env.LEGACY_DB_URL) {
-    return {
-      valid: false,
-      message: 'LEGACY_DB_URL environment variable not set',
-    };
-  }
-  
-  return { valid: true, warnings };
-}
+	const warnings = [];
+
+	// Check data size
+	const count = await ctx.prisma.user.count();
+	if (count > 10000) {
+		warnings.push('Large dataset - this will take time');
+	}
+
+	// Check prerequisites
+	if (!process.env.LEGACY_DB_URL) {
+		return {
+			valid: false,
+			message: 'LEGACY_DB_URL environment variable not set',
+		};
+	}
+
+	return { valid: true, warnings };
+};
 ```
 
 ### 5. Use Descriptive Names
 
 ```typescript
 // Good
-'2024-12-19-import-legacy-users'
-'2025-01-15-migrate-tenant-env-to-database'
-'2025-02-01-cleanup-orphaned-files'
+'2024-12-19-import-legacy-users';
+'2025-01-15-migrate-tenant-env-to-database';
+'2025-02-01-cleanup-orphaned-files';
 
 // Bad
-'migration1'
-'fix-data'
-'temp'
+'migration1';
+'fix-data';
+'temp';
 ```
 
 ### 6. Add Timeouts for Long Operations
 
 ```typescript
 await runner.run(
-  'long-migration',
-  { prisma },
-  {
-    timeout: 600000, // 10 minutes
-  }
+	'long-migration',
+	{ prisma },
+	{
+		timeout: 600000, // 10 minutes
+	}
 );
 ```
 
@@ -572,13 +573,13 @@ If a migration crashes mid-execution, it may remain in the "running" state in th
 ```typescript
 // Delete the completion marker
 await prisma.migration.delete({
-  where: { name: 'my-migration' },
+	where: { name: 'my-migration' },
 });
 
 // Or update it
 await prisma.migration.update({
-  where: { name: 'my-migration' },
-  data: { completed: false },
+	where: { name: 'my-migration' },
+	data: { completed: false },
 });
 ```
 
@@ -588,9 +589,9 @@ Increase the timeout:
 
 ```typescript
 await runner.run(
-  'my-migration',
-  { prisma },
-  { timeout: 1800000 } // 30 minutes
+	'my-migration',
+	{ prisma },
+	{ timeout: 1800000 } // 30 minutes
 );
 ```
 
@@ -605,13 +606,10 @@ await runner.run('my-migration', { prisma }); // No timeout
 Check the file pattern and path:
 
 ```typescript
-await registry.discoverFrom(
-  path.resolve(__dirname, './migrations'),
-  {
-    pattern: /\.migration\.(ts|js)$/,
-    recursive: true,
-  }
-);
+await registry.discoverFrom(path.resolve(__dirname, './migrations'), {
+	pattern: /\.migration\.(ts|js)$/,
+	recursive: true,
+});
 ```
 
 Enable debug logging:
@@ -626,12 +624,12 @@ Ensure your context properly extends `BaseMigrationContext`:
 
 ```typescript
 type MyContext = BaseMigrationContext & {
-  prisma: PrismaClient;
+	prisma: PrismaClient;
 };
 
 // When running, provide all required fields
 await runner.run('my-migration', {
-  prisma,
-  // logger, metadata, dryRun are added automatically
+	prisma,
+	// logger, metadata, dryRun are added automatically
 });
 ```

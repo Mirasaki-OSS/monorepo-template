@@ -1,12 +1,12 @@
 name: Publish Package to NPM
 
 on:
-  workflow_call:      # Triggered by release workflow
-  workflow_dispatch:  # Can also be triggered manually
+  workflow_call: # Triggered by release workflow
+  workflow_dispatch: # Can also be triggered manually
 
 permissions:
-  id-token: write  # Required for OIDC
-  contents: read   # To checkout the code
+  id-token: write # Required for OIDC
+  contents: read # To checkout the code
 
 jobs:
   publish:
@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24
           registry-url: https://npm.pkg.github.com/
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install -w --frozen-lockfile --filter={./vendor/*}

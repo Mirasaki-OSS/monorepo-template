@@ -2,7 +2,10 @@
 
 import {
 	type AdditionalField as AdditionalFieldConfig,
+	type AdditionalFieldFormValue,
+	getAdditionalFieldDefaultValue,
 	resolveInputType,
+	validateAdditionalFieldValue,
 } from '@better-auth-ui/core';
 import { useAuth } from '@better-auth-ui/react';
 import { Button } from '@md-oss/design-system/components/ui/button';
@@ -125,7 +128,9 @@ export function AdditionalField({
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	if (field.render) {
-		return <>{field.render({ name, field, isPending })}</>;
+		return (
+			<CustomAdditionalField name={name} field={field} isPending={isPending} />
+		);
 	}
 
 	if (inputType === 'hidden') {
@@ -405,6 +410,61 @@ export function AdditionalField({
 
 			<FieldError />
 		</Field>
+	);
+}
+
+function CustomAdditionalField({
+	name,
+	field,
+	isPending,
+}: AdditionalFieldProps) {
+	const [value, setValue] = useState(() =>
+		getAdditionalFieldDefaultValue(field)
+	);
+	const [errors, setErrors] = useState<string[]>([]);
+	const currentValue = useRef(value);
+	const validationVersion = useRef(0);
+
+	function onChange(nextValue: AdditionalFieldFormValue) {
+		currentValue.current = nextValue;
+		validationVersion.current++;
+		setValue(nextValue);
+		setErrors([]);
+	}
+
+	async function onBlur() {
+		if (!field.validate) return;
+		const version = ++validationVersion.current;
+		const error = await validateAdditionalFieldValue(
+			field,
+			currentValue.current
+		);
+		if (version === validationVersion.current) {
+			setErrors(error === undefined ? [] : [error]);
+		}
+	}
+
+	const formValue =
+		value == null
+			? ''
+			: value instanceof Date
+				? value.toISOString()
+				: String(value);
+
+	return (
+		<>
+			<input type="hidden" name={name} value={formValue} />
+			{field.render?.({
+				name,
+				field,
+				value,
+				onBlur,
+				onChange,
+				isInvalid: errors.length > 0,
+				errors,
+				isPending,
+			})}
+		</>
 	);
 }
 

@@ -29,7 +29,7 @@ function formatBytes(bytes: number, decimals = 2): string {
 	if (bytes < 0) return `-${formatBytes(-bytes, decimals)}`;
 
 	const k = ByteMagic.BYTES_PER_KILOBYTE;
-	const dm = decimals < 0 ? 0 : decimals;
+	const dm = Math.max(decimals, 0);
 	const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
 
 	const i = Math.floor(Math.log(bytes) / Math.log(k));

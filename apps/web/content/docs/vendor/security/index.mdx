@@ -60,18 +60,18 @@ const path = '/api/files/document.pdf';
 const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
 
 const { url, expiresUnixTs, sig } = generateSignedUrl({
-  secret,
-  path,
-  expires
+	secret,
+	path,
+	expires,
 });
 
 console.log(url); // /api/files/document.pdf?sig=abc123&expires=1234567890
 
 // URLs without expiration
 const permanentUrl = generateSignedUrl({
-  secret,
-  path,
-  expires: null
+	secret,
+	path,
+	expires: null,
 });
 console.log(permanentUrl.url); // /api/files/document.pdf?sig=abc123
 ```
@@ -82,18 +82,18 @@ console.log(permanentUrl.url); // /api/files/document.pdf?sig=abc123
 import { verifySignedUrl } from '@md-oss/security';
 
 const result = verifySignedUrl({
-  secret,
-  path: '/api/files/document.pdf',
-  expires: 1234567890, // UNIX timestamp in seconds
-  sig: 'abc123'
+	secret,
+	path: '/api/files/document.pdf',
+	expires: 1234567890, // UNIX timestamp in seconds
+	sig: 'abc123',
 });
 
 if (result === 'InvalidSignatureError') {
-  console.log('Signature is invalid');
+	console.log('Signature is invalid');
 } else if (result === 'ExpiredSignatureError') {
-  console.log('URL has expired');
+	console.log('URL has expired');
 } else {
-  console.log('Verified:', result); // { path, expires, sig }
+	console.log('Verified:', result); // { path, expires, sig }
 }
 ```
 
@@ -104,18 +104,18 @@ import { verifySignedUrlFromRequest } from '@md-oss/security';
 
 // In your request handler
 const signedAccess = verifySignedUrlFromRequest({
-  secret: process.env.SIGNED_URL_SECRET || '',
-  expectedPath: req.path,
-  query: req.query
+	secret: process.env.SIGNED_URL_SECRET || '',
+	expectedPath: req.path,
+	query: req.query,
 });
 
 if (signedAccess.type === 'verified') {
-  // URL signature is valid
-  console.log('Access granted');
+	// URL signature is valid
+	console.log('Access granted');
 } else {
-  // Handle invalid/expired signature
-  console.log('Access denied:', signedAccess.error);
-  // Possible errors: 'MISSING_SIGNATURE' | 'INVALID_SIGNATURE' | 'EXPIRED_SIGNATURE'
+	// Handle invalid/expired signature
+	console.log('Access denied:', signedAccess.error);
+	// Possible errors: 'MISSING_SIGNATURE' | 'INVALID_SIGNATURE' | 'EXPIRED_SIGNATURE'
 }
 ```
 
@@ -124,22 +124,19 @@ if (signedAccess.type === 'verified') {
 ```typescript
 import { withSignedAccess } from '@md-oss/security';
 
-const result = await withSignedAccess(
-  signedAccess,
-  async () => {
-    // This runs if signature is missing or invalid
-    // Return true to continue without signature
-    // Return error or data to handle differently
-    return true; // Allow access without signature
-  }
-);
+const result = await withSignedAccess(signedAccess, async () => {
+	// This runs if signature is missing or invalid
+	// Return true to continue without signature
+	// Return error or data to handle differently
+	return true; // Allow access without signature
+});
 
 if (result instanceof HTTPError) {
-  // Signature validation failed
-  res.status(result.statusCode).json(result.body);
+	// Signature validation failed
+	res.status(result.statusCode).json(result.body);
 } else if (result === true) {
-  // Access granted (either verified or allowed without)
-  // Continue processing
+	// Access granted (either verified or allowed without)
+	// Continue processing
 }
 ```
 
@@ -167,7 +164,7 @@ decryptedStream.pipe(writeStream);
 
 // Handle errors
 decryptedStream.on('error', (err) => {
-  console.error('Decryption error:', err);
+	console.error('Decryption error:', err);
 });
 ```
 
@@ -207,9 +204,9 @@ process.env.SIGNED_URL_SECRET = signingSecret;
 ```typescript
 // Always set expiration times
 const shortLivedUrl = generateSignedUrl({
-  secret,
-  path,
-  expires: new Date(Date.now() + 30 * 60 * 1000) // 30 minutes
+	secret,
+	path,
+	expires: new Date(Date.now() + 30 * 60 * 1000), // 30 minutes
 });
 
 // Use different secrets for different purposes
@@ -222,7 +219,7 @@ const expectedPath = '/api/files/user-123/document.pdf';
 const userProvidedPath = req.query.path;
 
 if (expectedPath !== userProvidedPath) {
-  throw new Error('Path mismatch');
+	throw new Error('Path mismatch');
 }
 ```
 
@@ -249,10 +246,10 @@ const sessionDataKey = generateKey(32);
 
 ```typescript
 import type {
-  SignedUrlSchema,
-  VerifySignedUrlFromRequestOptions,
-  SignedAccessError,
-  SignedAccess
+	SignedUrlSchema,
+	VerifySignedUrlFromRequestOptions,
+	SignedAccessError,
+	SignedAccess,
 } from '@md-oss/security';
 ```
 
@@ -264,13 +261,13 @@ import { createDecryptionStream } from '@md-oss/security';
 const stream = createDecryptionStream(filePath, key);
 
 stream.on('error', (err) => {
-  if (err.code === 'ENOENT') {
-    console.error('File not found');
-  } else if (err.code === 'ERR_OSSL_EVP_BAD_DECRYPT') {
-    console.error('Decryption failed - wrong key or corrupted data');
-  } else {
-    console.error('Unknown error:', err);
-  }
+	if (err.code === 'ENOENT') {
+		console.error('File not found');
+	} else if (err.code === 'ERR_OSSL_EVP_BAD_DECRYPT') {
+		console.error('Decryption failed - wrong key or corrupted data');
+	} else {
+		console.error('Unknown error:', err);
+	}
 });
 
 stream.pipe(destination);

@@ -19,10 +19,6 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Badge } from '@md-oss/design-system/components/ui/badge';
 import { Button } from '@md-oss/design-system/components/ui/button';
-import {
-	type InlineEditorMode,
-	runHandlerAndContinue,
-} from '@md-oss/design-system/components/ui/extended/inline-edit/shared';
 import { Input } from '@md-oss/design-system/components/ui/input';
 import { Textarea } from '@md-oss/design-system/components/ui/textarea';
 import {
@@ -38,6 +34,7 @@ import {
 } from '@md-oss/design-system/lib/utils';
 import { GripVerticalIcon, PlusIcon, XIcon } from 'lucide-react';
 import React from 'react';
+import { type InlineEditorMode, runHandlerAndContinue } from './shared';
 
 type InlineStringListMode = 'chips' | 'list';
 

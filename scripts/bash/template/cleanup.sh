@@ -86,9 +86,19 @@ if ! find "$PROJECT_ROOT/tests" -maxdepth 1 -name '*.test.mjs' -type f -print -q
 const fs = require('node:fs');
 const path = process.argv[2];
 const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
-if (pkg.scripts?.test === 'turbo run test; tsx --test tests/*.test.mjs') {
+const testScript = pkg.scripts?.test;
+const templateRunner = 'tsx --test tests/*.test.mjs';
+const commands = testScript?.split(/\s*(?:&&|;)\s*/) ?? [];
+if (
+  (commands.length === 2 || commands.length === 3) &&
+  commands.filter((command) => command === templateRunner).length === 1 &&
+  commands.filter((command) => command === 'turbo run test').length === 1 &&
+  commands.every((command) => [templateRunner, 'turbo run test', 'exit'].includes(command))
+) {
   pkg.scripts.test = 'turbo run test';
   fs.writeFileSync(path, `${JSON.stringify(pkg, null, '\t')}\n`);
+} else if (testScript?.includes(templateRunner)) {
+  console.warn('Root test runner was not removed: unrecognized test script. Update package.json manually.');
 }
 NODE
 fi

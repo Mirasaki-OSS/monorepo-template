@@ -28,7 +28,11 @@ The package currently exposes:
 ## Usage
 
 ```typescript
-import { createTRPCRouter, publicProcedure, protectedProcedure } from '@md-oss/api';
+import {
+	createTRPCRouter,
+	publicProcedure,
+	protectedProcedure,
+} from '@md-oss/api';
 
 export const exampleRouter = createTRPCRouter({
 	ping: publicProcedure.query(() => 'pong'),

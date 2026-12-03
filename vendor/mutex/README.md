@@ -28,8 +28,8 @@ const mutexManager = new MutexManager(60000);
 
 // Run exclusive operation with string key
 await mutexManager.runExclusive('user-123', async () => {
-  // This code will only run when no other operation with key 'user-123' is running
-  await updateUserBalance(123);
+	// This code will only run when no other operation with key 'user-123' is running
+	await updateUserBalance(123);
 });
 ```
 
@@ -42,23 +42,23 @@ const mutexManager = new MutexManager(30000);
 
 // Without mutex - race condition possible
 async function incrementCounter(userId: string) {
-  const current = await getCounter(userId);
-  await saveCounter(userId, current + 1);
+	const current = await getCounter(userId);
+	await saveCounter(userId, current + 1);
 }
 
 // With mutex - safe from race conditions
 async function incrementCounterSafe(userId: string) {
-  await mutexManager.runExclusive(`counter-${userId}`, async () => {
-    const current = await getCounter(userId);
-    await saveCounter(userId, current + 1);
-  });
+	await mutexManager.runExclusive(`counter-${userId}`, async () => {
+		const current = await getCounter(userId);
+		await saveCounter(userId, current + 1);
+	});
 }
 
 // Multiple concurrent calls are now safe
 await Promise.all([
-  incrementCounterSafe('user-1'),
-  incrementCounterSafe('user-1'),
-  incrementCounterSafe('user-1')
+	incrementCounterSafe('user-1'),
+	incrementCounterSafe('user-1'),
+	incrementCounterSafe('user-1'),
 ]);
 // Counter will be incremented exactly 3 times, no race condition
 ```
@@ -68,10 +68,10 @@ await Promise.all([
 ```typescript
 // Use object keys for complex identifiers
 await mutexManager.runExclusive(
-  { userId: '123', action: 'update-profile' },
-  async () => {
-    await updateUserProfile(123, profileData);
-  }
+	{ userId: '123', action: 'update-profile' },
+	async () => {
+		await updateUserProfile(123, profileData);
+	}
 );
 
 // Object keys are automatically normalized
@@ -89,15 +89,15 @@ const mutex = mutexManager.getMutex('resource-key');
 // Acquire and release manually
 const release = await mutex.acquire();
 try {
-  // Do exclusive work
-  await someOperation();
+	// Do exclusive work
+	await someOperation();
 } finally {
-  release();
+	release();
 }
 
 // Check if locked
 if (mutex.isLocked()) {
-  console.log('Mutex is currently held');
+	console.log('Mutex is currently held');
 }
 ```
 
@@ -110,9 +110,9 @@ console.log('Mutex is now unlocked');
 
 // Useful for waiting on operations without blocking
 async function waitForUserUpdate(userId: string) {
-  await mutexManager.waitIfLocked(`user-${userId}`);
-  // User update is complete, safe to read
-  return await getUser(userId);
+	await mutexManager.waitIfLocked(`user-${userId}`);
+	// User update is complete, safe to read
+	return await getUser(userId);
 }
 ```
 
@@ -124,17 +124,17 @@ async function waitForUserUpdate(userId: string) {
 const dbMutex = new MutexManager(10000);
 
 async function updateUserBalance(userId: string, amount: number) {
-  await dbMutex.runExclusive(`balance-${userId}`, async () => {
-    const balance = await db.getBalance(userId);
-    await db.setBalance(userId, balance + amount);
-  });
+	await dbMutex.runExclusive(`balance-${userId}`, async () => {
+		const balance = await db.getBalance(userId);
+		await db.setBalance(userId, balance + amount);
+	});
 }
 
 // Safe concurrent balance updates
 await Promise.all([
-  updateUserBalance('123', 100),
-  updateUserBalance('123', -50),
-  updateUserBalance('123', 25)
+	updateUserBalance('123', 100),
+	updateUserBalance('123', -50),
+	updateUserBalance('123', 25),
 ]);
 ```
 
@@ -144,10 +144,10 @@ await Promise.all([
 const fileMutex = new MutexManager(5000);
 
 async function appendToFile(filename: string, content: string) {
-  await fileMutex.runExclusive(filename, async () => {
-    const existing = await fs.readFile(filename, 'utf-8');
-    await fs.writeFile(filename, existing + content);
-  });
+	await fileMutex.runExclusive(filename, async () => {
+		const existing = await fs.readFile(filename, 'utf-8');
+		await fs.writeFile(filename, existing + content);
+	});
 }
 ```
 
@@ -157,21 +157,21 @@ async function appendToFile(filename: string, content: string) {
 const cacheMutex = new MutexManager(60000);
 
 async function getCachedData(key: string) {
-  if (cache.has(key)) {
-    return cache.get(key);
-  }
+	if (cache.has(key)) {
+		return cache.get(key);
+	}
 
-  // Only one request refreshes the cache
-  return await cacheMutex.runExclusive(`cache-${key}`, async () => {
-    // Double-check inside mutex
-    if (cache.has(key)) {
-      return cache.get(key);
-    }
+	// Only one request refreshes the cache
+	return await cacheMutex.runExclusive(`cache-${key}`, async () => {
+		// Double-check inside mutex
+		if (cache.has(key)) {
+			return cache.get(key);
+		}
 
-    const data = await fetchExpensiveData(key);
-    cache.set(key, data);
-    return data;
-  });
+		const data = await fetchExpensiveData(key);
+		cache.set(key, data);
+		return data;
+	});
 }
 ```
 
@@ -181,14 +181,14 @@ async function getCachedData(key: string) {
 const apiMutex = new MutexManager(1000);
 
 async function makeRateLimitedRequest(apiKey: string, request: any) {
-  await apiMutex.runExclusive(apiKey, async () => {
-    await fetch('https://api.example.com', {
-      headers: { 'X-API-Key': apiKey },
-      body: JSON.stringify(request)
-    });
-    // Wait 1 second before allowing next request
-    await new Promise(resolve => setTimeout(resolve, 1000));
-  });
+	await apiMutex.runExclusive(apiKey, async () => {
+		await fetch('https://api.example.com', {
+			headers: { 'X-API-Key': apiKey },
+			body: JSON.stringify(request),
+		});
+		// Wait 1 second before allowing next request
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+	});
 }
 ```
 
@@ -199,14 +199,14 @@ const initMutex = new MutexManager(30000);
 const resources = new Map<string, Resource>();
 
 async function getOrCreateResource(id: string): Promise<Resource> {
-  await initMutex.runExclusive(`resource-${id}`, async () => {
-    if (!resources.has(id)) {
-      const resource = await initializeResource(id);
-      resources.set(id, resource);
-    }
-  });
-  
-  return resources.get(id)!;
+	await initMutex.runExclusive(`resource-${id}`, async () => {
+		if (!resources.has(id)) {
+			const resource = await initializeResource(id);
+			resources.set(id, resource);
+		}
+	});
+
+	return resources.get(id)!;
 }
 ```
 
@@ -220,12 +220,12 @@ const manager = new MutexManager(30000);
 
 // Use a mutex
 await manager.runExclusive('key-1', async () => {
-  // Do work
+	// Do work
 });
 
 // Timer resets on each use
 await manager.runExclusive('key-1', async () => {
-  // Do more work
+	// Do more work
 });
 
 // After 30 seconds of inactivity, 'key-1' mutex is cleaned up
@@ -266,12 +266,12 @@ manager.getMutex({ userId: '123', type: 'update' }); // Same
 const manager = new MutexManager(10000);
 
 try {
-  await manager.runExclusive('resource', async () => {
-    throw new Error('Operation failed');
-  });
+	await manager.runExclusive('resource', async () => {
+		throw new Error('Operation failed');
+	});
 } catch (error) {
-  // Error is propagated, mutex is released
-  console.error('Operation failed:', error);
+	// Error is propagated, mutex is released
+	console.error('Operation failed:', error);
 }
 
 // Mutex is automatically released even on error
@@ -287,16 +287,28 @@ try {
 ```typescript
 // These can run in parallel (different keys)
 await Promise.all([
-  manager.runExclusive('user-1', async () => { /* ... */ }),
-  manager.runExclusive('user-2', async () => { /* ... */ }),
-  manager.runExclusive('user-3', async () => { /* ... */ })
+	manager.runExclusive('user-1', async () => {
+		/* ... */
+	}),
+	manager.runExclusive('user-2', async () => {
+		/* ... */
+	}),
+	manager.runExclusive('user-3', async () => {
+		/* ... */
+	}),
 ]);
 
 // These run sequentially (same key)
 await Promise.all([
-  manager.runExclusive('user-1', async () => { /* ... */ }),
-  manager.runExclusive('user-1', async () => { /* ... */ }),
-  manager.runExclusive('user-1', async () => { /* ... */ })
+	manager.runExclusive('user-1', async () => {
+		/* ... */
+	}),
+	manager.runExclusive('user-1', async () => {
+		/* ... */
+	}),
+	manager.runExclusive('user-1', async () => {
+		/* ... */
+	}),
 ]);
 ```
 
@@ -345,7 +357,7 @@ Wait for the mutex to become available without acquiring it. Returns immediately
 
 ```typescript
 // Match TTL to operation frequency
-const frequentOps = new MutexManager(5000);   // Operations every few seconds
+const frequentOps = new MutexManager(5000); // Operations every few seconds
 const infrequentOps = new MutexManager(60000); // Operations every few minutes
 ```
 
@@ -353,10 +365,14 @@ const infrequentOps = new MutexManager(60000); // Operations every few minutes
 
 ```typescript
 // Good - clear and specific
-manager.runExclusive(`user-${userId}-balance`, async () => { /* ... */ });
+manager.runExclusive(`user-${userId}-balance`, async () => {
+	/* ... */
+});
 
 // Bad - ambiguous
-manager.runExclusive(userId, async () => { /* ... */ });
+manager.runExclusive(userId, async () => {
+	/* ... */
+});
 ```
 
 ### 3. Keep Critical Sections Small
@@ -364,14 +380,14 @@ manager.runExclusive(userId, async () => { /* ... */ });
 ```typescript
 // Good - minimal time in mutex
 await manager.runExclusive('resource', async () => {
-  await criticalOperation();
+	await criticalOperation();
 });
 await nonCriticalOperation();
 
 // Bad - unnecessary time in mutex
 await manager.runExclusive('resource', async () => {
-  await criticalOperation();
-  await nonCriticalOperation(); // Doesn't need mutex
+	await criticalOperation();
+	await nonCriticalOperation(); // Doesn't need mutex
 });
 ```
 
@@ -379,19 +395,20 @@ await manager.runExclusive('resource', async () => {
 
 ```typescript
 await manager.runExclusive('key', async () => {
-  try {
-    await riskyOperation();
-  } catch (error) {
-    // Handle error inside mutex if needed
-    await rollback();
-    throw error; // Re-throw if appropriate
-  }
+	try {
+		await riskyOperation();
+	} catch (error) {
+		// Handle error inside mutex if needed
+		await rollback();
+		throw error; // Re-throw if appropriate
+	}
 });
 ```
 
 ## Underlying Library
 
 This package is built on top of [async-mutex](https://github.com/DirtyHairy/async-mutex) and adds:
+
 - Automatic cleanup with TTL
 - Key normalization for objects
 - Centralized mutex management

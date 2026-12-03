@@ -1,11 +1,6 @@
 'use client';
 
 import { Button } from '@md-oss/design-system/components/ui/button';
-import {
-	type InlineEditorMode,
-	runHandlerAndContinue,
-	useInlineSaveState,
-} from '@md-oss/design-system/components/ui/extended/inline-edit/shared';
 import { Input } from '@md-oss/design-system/components/ui/input';
 import { Spinner } from '@md-oss/design-system/components/ui/spinner';
 import { Textarea } from '@md-oss/design-system/components/ui/textarea';
@@ -16,6 +11,11 @@ import {
 } from '@md-oss/design-system/lib/utils';
 import { CheckIcon, PencilIcon, XIcon } from 'lucide-react';
 import React from 'react';
+import {
+	type InlineEditorMode,
+	runHandlerAndContinue,
+	useInlineSaveState,
+} from './shared';
 
 export type InlineTextEditorProps = {
 	value: string;

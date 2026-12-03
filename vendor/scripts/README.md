@@ -133,4 +133,3 @@ const result = await applyPackagePublishConfigToFile({
 
 console.debug(result.changed);
 ```
-

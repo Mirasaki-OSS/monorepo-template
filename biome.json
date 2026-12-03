@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.10/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"root": true,
 	"vcs": {
 		"enabled": true,
@@ -28,6 +28,7 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"**",
+			"!!.changeset",
 			"!apps/web/src/routeTree.gen.ts",
 			"!apps/web/next-env.d.ts",
 			"!**/package.json",

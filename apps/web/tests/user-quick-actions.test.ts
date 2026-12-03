@@ -13,6 +13,31 @@ type QuickButtonProps = {
   disabled?: boolean;
 };
 
+function Capture({
+  table,
+  label,
+  onCapture,
+}: {
+  table: Table<UserView>;
+  label: string;
+  onCapture: (button: React.ReactElement<QuickButtonProps> | undefined) => void;
+}) {
+  const content = QuickUserFilters({
+    table,
+    authMethodOptions: [],
+    roleOptions: [],
+    permissionOptions: [],
+  });
+  onCapture(
+    React.Children.toArray(content.props.children).find(
+      (child): child is React.ReactElement<QuickButtonProps> =>
+        React.isValidElement<QuickButtonProps>(child) &&
+        child.props.children === label
+    )
+  );
+  return null;
+}
+
 function clickQuickFilter({
   columnFilters,
   searchParams = '',
@@ -44,26 +69,17 @@ function clickQuickFilter({
       }) as Column<UserView>,
   } as Table<UserView>;
 
-  function Capture() {
-    const content = QuickUserFilters({
-      table,
-      authMethodOptions: [],
-      roleOptions: [],
-      permissionOptions: [],
-    });
-    button = React.Children.toArray(content.props.children).find(
-      (child): child is React.ReactElement<QuickButtonProps> =>
-        React.isValidElement<QuickButtonProps>(child) &&
-        child.props.children === label
-    );
-    return null;
-  }
-
   renderToStaticMarkup(
     React.createElement(
       NuqsTestingAdapter,
       { searchParams } as React.ComponentProps<typeof NuqsTestingAdapter>,
-      React.createElement(Capture)
+      React.createElement(Capture, {
+        table,
+        label,
+        onCapture: (captured) => {
+          button = captured;
+        },
+      })
     )
   );
   assert.ok(button, `Quick filter ${label} was not rendered`);

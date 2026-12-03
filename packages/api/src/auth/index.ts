@@ -293,29 +293,44 @@ const config = {
 	plugins,
 } as const satisfies BetterAuthOptions;
 
-const configWithCustomSession = {
+async function getCustomSession({
+	user,
+	session,
+}: Parameters<
+	Parameters<
+		typeof customSessionPlugin<Record<string, never>, typeof config>
+	>[0]
+>[0]) {
+	const target = await findTargetUser(user.id);
+
+	if (!target) {
+		throw new Error('User not found for custom session');
+	}
+
+	const actor = createActorFromUser(target.auth);
+
+	return {
+		actor,
+		user: target.view,
+		session,
+		ability: buildAbilityForActor(actor),
+		primaryRole: getPrimaryRole(actor.roles),
+	};
+}
+
+const customSession: ReturnType<
+	typeof customSessionPlugin<
+		Awaited<ReturnType<typeof getCustomSession>>,
+		typeof config
+	>
+> = customSessionPlugin(getCustomSession, config);
+
+const configWithCustomSession: Omit<typeof config, 'plugins'> & {
+	readonly plugins: [...typeof config.plugins, typeof customSession];
+} = {
 	...config,
-	plugins: [
-		...config.plugins,
-		customSessionPlugin(async ({ user, session }) => {
-			const target = await findTargetUser(user.id);
-
-			if (!target) {
-				throw new Error('User not found for custom session');
-			}
-
-			const actor = createActorFromUser(target.auth);
-
-			return {
-				actor,
-				user: target.view,
-				session,
-				ability: buildAbilityForActor(actor),
-				primaryRole: getPrimaryRole(actor.roles),
-			};
-		}, config),
-	],
-} as const satisfies BetterAuthOptions;
+	plugins: [...config.plugins, customSession],
+};
 
 export type Auth = ReturnType<
 	typeof createAuth<typeof configWithCustomSession>
@@ -334,4 +349,3 @@ export const auth: Auth = createAuth(configWithCustomSession);
  * @see https://github.com/better-auth/better-auth/issues/8623
  */
 export type { PublicKeyCredentialCreationOptionsJSON } from '@better-auth/passkey/client';
-export type { MiddlewareOptions } from 'better-auth';
