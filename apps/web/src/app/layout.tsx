@@ -12,6 +12,7 @@ import { Providers } from '@/components/providers';
 import { clientEnv } from '@/lib/client/env';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(clientEnv.NEXT_PUBLIC_APP_URL),
   title: clientEnv.NEXT_PUBLIC_APP_NAME,
   description: clientEnv.NEXT_PUBLIC_APP_DESCRIPTION,
   icons: {
