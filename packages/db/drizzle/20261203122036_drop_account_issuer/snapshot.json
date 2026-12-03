@@ -1,8 +1,8 @@
 {
+	"id": "d758489e-882b-481e-b51e-680d337af438",
+	"prevIds": ["c3a080a9-b705-4a25-a99e-d8cebaaa1b1b"],
 	"version": "8",
 	"dialect": "postgres",
-	"id": "d784beb6-28e6-41df-8d7b-1adf81df03f6",
-	"prevIds": ["c3a080a9-b705-4a25-a99e-d8cebaaa1b1b"],
 	"ddl": [
 		{
 			"isRlsEnabled": false,
@@ -49,19 +49,6 @@
 			"generated": null,
 			"identity": null,
 			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "account"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "issuer",
 			"entityType": "columns",
 			"schema": "public",
 			"table": "account"
@@ -1066,34 +1053,6 @@
 			"entityType": "columns",
 			"schema": "public",
 			"table": "verification"
-		},
-		{
-			"nameExplicit": true,
-			"columns": [
-				{
-					"value": "issuer",
-					"isExpression": false,
-					"asc": true,
-					"nullsFirst": false,
-					"opclass": null
-				},
-				{
-					"value": "account_id",
-					"isExpression": false,
-					"asc": true,
-					"nullsFirst": false,
-					"opclass": null
-				}
-			],
-			"isUnique": true,
-			"where": null,
-			"with": "",
-			"method": "btree",
-			"concurrently": false,
-			"name": "account_issuer_accountId_uidx",
-			"entityType": "indexes",
-			"schema": "public",
-			"table": "account"
 		},
 		{
 			"nameExplicit": true,
