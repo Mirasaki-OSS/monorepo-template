@@ -4,6 +4,8 @@
 
 ENV ?= development
 PROFILE ?=
+# Compose project name (-p); CI/CD sets this so containers are found by project label
+COMPOSE_PROJECT_NAME ?=
 DEPLOYMENT ?= isolated
 
 VALID_ENVS := production development staging
@@ -32,6 +34,7 @@ RUNTIME_ENV_FILE ?= $(if $(filter /%,$(ENV_FILE)),$(ENV_FILE),../../$(ENV_FILE))
 export RUNTIME_ENV_FILE
 
 COMPOSE := docker compose \
+	$(if $(COMPOSE_PROJECT_NAME),-p $(COMPOSE_PROJECT_NAME),) \
 	-f $(COMPOSE_CONFIG) \
 	--env-file $(ENV_FILE) \
 	$(if $(PROFILE),--profile $(PROFILE),)

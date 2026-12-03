@@ -12,14 +12,18 @@ x-service-app-common: &service-app-common
   environment:
     - NODE_ENV=production
 
+# Note: `image` and `container_name` *should* be omitted to allow Compose to manage them automatically.
+# This prevents conflicts between different environments/tenants and ensures that each service has its own isolated container and image.
+# If you're very sure you want static names, use the following on any service:
+#   container_name: my_app-migrate
+#   image: my_app/migrate:latest
+
 services:
   migrate:
     build:
       <<: *build-common
       dockerfile: deploy/docker/server.Dockerfile
       target: builder
-    image: my_app/migrate:latest
-    container_name: my_app-migrate
     command:
       - sh
       - -lc
@@ -42,8 +46,6 @@ services:
     build:
       <<: *build-common
       dockerfile: deploy/docker/cli.Dockerfile
-    image: my_app/cli:latest
-    container_name: my_app-cli
     env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
     profiles:
       - tools
@@ -54,8 +56,6 @@ services:
     build:
       <<: *build-common
       dockerfile: deploy/docker/server.Dockerfile
-    image: my_app/server:latest
-    container_name: my_app-server
     env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
     environment:
       - DATABASE_URL=${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-my_app_production}}
@@ -81,8 +81,6 @@ services:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
         - NEXT_PUBLIC_TURNSTILE_SITE_KEY=${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
         - NEXT_PUBLIC_GA_MEASUREMENT_ID=${NEXT_PUBLIC_GA_MEASUREMENT_ID}
-    image: my_app/web:latest
-    container_name: my_app-web
     env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
     environment:
       - NODE_ENV=production
