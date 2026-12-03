@@ -17,8 +17,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     networks:
       - my_app-network
-    ports:
-      - "5432:5432"
     volumes:
       - my_app_postgres_data:/var/lib/postgresql
     healthcheck:
