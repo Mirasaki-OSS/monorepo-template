@@ -61,6 +61,14 @@ export default function Layout({ children }: LayoutProps<'/'>) {
           active: 'nested-url',
         },
         {
+          icon: <BookIcon />,
+          text: 'Docs',
+          url: '/docs/guides/getting-started',
+          on: 'menu', // only displayed in the mobile menu, navbar uses the dropdown below
+          type: 'main',
+          active: 'nested-url',
+        },
+        {
           type: 'custom',
           on: 'nav', // only displayed on navbar, not mobile menu
           children: (
