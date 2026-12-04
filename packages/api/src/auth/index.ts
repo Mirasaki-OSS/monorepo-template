@@ -78,7 +78,9 @@ const plugins = [
 	passkeyPlugin({
 		origin: appUrl.origin,
 		rpName: parsedEnv.NEXT_PUBLIC_APP_NAME,
-		rpID: apiUrl.hostname,
+		// Must be the web app's hostname (or a parent of it), not the API's:
+		// browsers reject WebAuthn calls whose rpID isn't a suffix of the page's origin
+		rpID: appUrl.hostname,
 		registration: {
 			requireSession: true,
 		},
