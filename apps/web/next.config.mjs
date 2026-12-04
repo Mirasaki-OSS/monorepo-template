@@ -6,7 +6,11 @@ const withMDX = createMDX();
 const config = {
   reactStrictMode: true,
   output: 'standalone',
-  transpilePackages: ['@md-oss/design-system'],
+  transpilePackages: [
+    '@md-oss/design-system',
+    '@md-oss/auth-ui',
+    '@md-oss/admin-ui',
+  ],
   experimental: {
     authInterrupts: true,
   },
@@ -36,10 +40,9 @@ const config = {
       // /docs README badges
       {
         protocol: 'https',
-        hostname: 'img.shields.io',
+        hostname: 'raster.shields.io',
         port: '',
         pathname: '/badge/**',
-        // search: '?style=flat&logo=biome',
       },
     ],
   },

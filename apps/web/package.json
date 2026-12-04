@@ -5,12 +5,12 @@
   "private": true,
   "scripts": {
     "build": "NODE_ENV=production next build",
-    "postbuild": "next-sitemap --config=next-sitemap.config.js",
     "clean": "git clean -xdf .turbo .next .source node_modules tsconfig.tsbuildinfo",
     "dev": "pnpm docs:sync && NODE_ENV=development next dev --port=3000",
     "start": "node .next/standalone/apps/web/server.js",
+    "test": "tsx --test tests/*.test.ts",
     "typecheck": "pnpm docs:sync && fumadocs-mdx && next typegen && tsc --noEmit",
-    "docs:sync": "node ./scripts/materialize-external-docs.mjs",
+    "docs:sync": "node ./scripts/materialize-external-docs.mjs && biome format --write content/docs",
     "docs:invariants": "node ./scripts/docs-invariants.mjs",
     "postinstall": "fumadocs-mdx",
     "lint": "biome check",
@@ -19,13 +19,17 @@
   "dependencies": {
     "@better-auth/api-key": "catalog:",
     "@better-auth/passkey": "catalog:",
+    "@fuma-translate/react": "catalog:",
     "@hookform/resolvers": "catalog:",
     "@marsidev/react-turnstile": "catalog:",
     "@md-oss/api": "workspace:^",
+    "@md-oss/admin-ui": "workspace:^",
     "@md-oss/auth": "workspace:^",
+    "@md-oss/auth-ui": "workspace:^",
     "@md-oss/authz": "workspace:^",
     "@md-oss/common": "workspace:^",
     "@md-oss/design-system": "workspace:^",
+    "@md-oss/object-storage": "workspace:^",
     "@t3-oss/env-core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@trpc/client": "catalog:",
@@ -38,7 +42,6 @@
     "lucide-react": "catalog:",
     "mermaid": "catalog:",
     "next": "catalog:",
-    "next-sitemap": "catalog:",
     "next-themes": "catalog:",
     "nuqs": "catalog:",
     "react": "catalog:",
@@ -56,7 +59,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.15",
+    "@biomejs/biome": "catalog:",
     "@fumadocs/cli": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@tailwindcss/typography": "catalog:",
@@ -67,6 +70,7 @@
     "@types/react-syntax-highlighter": "catalog:",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:"
   }
 }

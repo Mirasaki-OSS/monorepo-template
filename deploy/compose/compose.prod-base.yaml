@@ -1,0 +1,94 @@
+x-build-common: &build-common
+  context: ../../
+  # args:
+  #   BUILDKIT_INLINE_CACHE: "1"
+  # cache_from:
+  #   - type=local,src=./.buildx-cache
+  # cache_to:
+  #   - type=local,dest=./.buildx-cache,mode=max
+
+x-service-app-common: &service-app-common
+  restart: unless-stopped
+  environment:
+    - NODE_ENV=production
+
+# Note: `image` and `container_name` *should* be omitted to allow Compose to manage them automatically.
+# This prevents conflicts between different environments/tenants and ensures that each service has its own isolated container and image.
+# If you're very sure you want static names, use the following on any service:
+#   container_name: my_app-migrate
+#   image: my_app/migrate:latest
+
+services:
+  migrate:
+    build:
+      <<: *build-common
+      dockerfile: deploy/docker/server.Dockerfile
+      target: builder
+    command:
+      - sh
+      - -lc
+      - |
+        set -e
+        pnpm --filter '@md-oss/db' db:ensure
+        pnpm --filter '@md-oss/db' db:deploy
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - DATABASE_URL=${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-my_app_production}}
+      - POSTGRES_ADMIN_DB=${POSTGRES_ADMIN_DB:-postgres}
+    restart: "no"
+    profiles:
+      - deploy
+      - migrate
+      - server
+
+  cli:
+    <<: *service-app-common
+    build:
+      <<: *build-common
+      dockerfile: deploy/docker/cli.Dockerfile
+    env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
+    profiles:
+      - tools
+      - cli
+
+  server:
+    <<: *service-app-common
+    build:
+      <<: *build-common
+      dockerfile: deploy/docker/server.Dockerfile
+    env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-my_app_production}}
+      - SERVER_PORT=4000
+    volumes:
+      - ../artifacts/uploads:/app/uploads
+    profiles:
+      - deploy
+      - apps
+      - server
+
+  web:
+    <<: *service-app-common
+    build:
+      <<: *build-common
+      dockerfile: deploy/docker/web.Dockerfile
+      args:
+        - NEXT_PUBLIC_APP_NAME=${NEXT_PUBLIC_APP_NAME}
+        - NEXT_PUBLIC_APP_NAME_SHORT=${NEXT_PUBLIC_APP_NAME_SHORT}
+        - NEXT_PUBLIC_APP_DESCRIPTION=${NEXT_PUBLIC_APP_DESCRIPTION}
+        - NEXT_PUBLIC_COPYRIGHT_HOLDER=${NEXT_PUBLIC_COPYRIGHT_HOLDER}
+        - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXT_PUBLIC_TURNSTILE_SITE_KEY=${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+        - NEXT_PUBLIC_GA_MEASUREMENT_ID=${NEXT_PUBLIC_GA_MEASUREMENT_ID}
+    env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    depends_on:
+      server:
+        condition: service_started
+    profiles:
+      - deploy
+      - apps
+      - web

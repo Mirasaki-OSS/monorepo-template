@@ -45,9 +45,8 @@ const authMiddleware = {
       );
       console.error(normalizedError);
       const url = new URL('/auth/error', request.url);
-      const message = `Unable to verify session: ${normalizedError.message}`;
       url.searchParams.set('next', request.nextUrl.pathname);
-      url.searchParams.set('error', message);
+      url.searchParams.set('error', 'session_check_failed');
       return NextResponse.redirect(url);
     }
 
@@ -55,6 +54,7 @@ const authMiddleware = {
     if (sessionResponse.data === null) {
       const url = new URL('/auth/sign-in', request.url);
       url.searchParams.set('next', request.nextUrl.pathname);
+      url.searchParams.set('redirectTo', request.nextUrl.pathname);
       return NextResponse.redirect(url);
     }
 
@@ -70,6 +70,7 @@ const authMiddleware = {
     if (!sessionCookie) {
       const url = new URL('/auth/sign-in', request.url);
       url.searchParams.set('next', request.nextUrl.pathname);
+      url.searchParams.set('redirectTo', request.nextUrl.pathname);
       return NextResponse.redirect(url);
     }
 

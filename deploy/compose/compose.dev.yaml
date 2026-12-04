@@ -24,7 +24,7 @@ services:
     # the host user may not have permission to read/write it
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
-      - ../../:/app  # Mount project root to /app
+      - ../../:/app # Mount project root to /app
     command: pnpm dev
     environment:
       - NODE_ENV=development

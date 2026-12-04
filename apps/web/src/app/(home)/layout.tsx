@@ -15,6 +15,9 @@ import type { ReactNode } from 'react';
 import { AppUserButton } from '@/components/user-button';
 import { baseOptions } from '@/lib/layout.shared';
 
+// Note: Changes should potentially be applied to the no-docs layout as well:
+// scripts/bash/template/no-docs-home-layout.txt
+
 type LayoutNavMenuItemProps = {
   className?: string;
   href: string;
@@ -54,6 +57,14 @@ export default function Layout({ children }: LayoutProps<'/'>) {
           text: 'Blog',
           url: '/blog',
           on: 'all',
+          type: 'main',
+          active: 'nested-url',
+        },
+        {
+          icon: <BookIcon />,
+          text: 'Docs',
+          url: '/docs/guides/getting-started',
+          on: 'menu', // only displayed in the mobile menu, navbar uses the dropdown below
           type: 'main',
           active: 'nested-url',
         },

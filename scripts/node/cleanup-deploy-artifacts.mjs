@@ -3,7 +3,7 @@
 //
 // For each known app Dockerfile (deploy/docker/<app>.Dockerfile):
 //   - If apps/<app> does not exist, delete the Dockerfile and remove the
-//     corresponding service block from compose.prod.yaml.
+//     corresponding service block from all compose files.
 //
 // Usage:
 //   node cleanup-deploy-artifacts.mjs --project-root=<path>
@@ -31,7 +31,11 @@ if (!projectRoot) {
 }
 
 const dockerfilesDir = join(projectRoot, 'deploy', 'docker');
-const composePath = join(projectRoot, 'deploy', 'compose', 'compose.prod.yaml');
+const composePaths = [
+	join(projectRoot, 'deploy', 'compose', 'compose.prod-base.yaml'),
+	join(projectRoot, 'deploy', 'compose', 'compose.prod-external.yaml'),
+	join(projectRoot, 'deploy', 'compose', 'compose.prod-isolated.yaml'),
+];
 
 if (!existsSync(dockerfilesDir)) process.exit(0);
 
@@ -58,44 +62,46 @@ if (removed.length === 0) {
 	process.exit(0);
 }
 
-// Remove service blocks from compose.prod.yaml
-if (!existsSync(composePath)) process.exit(0);
+// Remove service blocks from compose files listed in composePaths
+for (const composePath of composePaths) {
+	if (!existsSync(composePath)) continue;
 
-let compose = readFileSync(composePath, 'utf8');
+	let compose = readFileSync(composePath, 'utf8');
 
-for (const appName of removed) {
-	// A service block starts at the line "  <name>:" (exactly 2-space indent)
-	// and ends just before the next such line or end of file.
-	// We match greedily from the service header to the next top-level services
-	// entry or EOF. The `s` flag makes . match newlines.
-	const serviceBlockRe = new RegExp(
-		`\\n  ${appName}:(?:.|\\n)*?(?=\\n  [a-zA-Z_][a-zA-Z0-9_-]*:|$)`,
-		'g'
-	);
-	const before = compose;
-	compose = compose.replace(serviceBlockRe, '');
-	if (compose !== before) {
-		console.log(`Removed service block '${appName}' from compose.prod.yaml`);
+	for (const appName of removed) {
+		// A service block starts at the line "  <name>:" (exactly 2-space indent)
+		// and ends just before the next such line or end of file.
+		// We match greedily from the service header to the next top-level services
+		// entry or EOF. The `s` flag makes . match newlines.
+		const serviceBlockRe = new RegExp(
+			`\\n  ${appName}:(?:.|\\n)*?(?=\\n  [a-zA-Z_][a-zA-Z0-9_-]*:|$)`,
+			'g'
+		);
+		const before = compose;
+		compose = compose.replace(serviceBlockRe, '');
+		if (compose !== before) {
+			console.log(`Removed service block '${appName}' from ${composePath}`);
+		}
 	}
+
+	// Strip dangling depends_on entries that reference removed services.
+	// Handles both long form (  server:\n    condition: ...) and short form (  - server).
+	for (const appName of removed) {
+		// Long form: "      <name>:\n" followed by deeper-indented lines
+		const longFormRe = new RegExp(
+			`\\n([ ]+)${appName}:\\n(?:\\1 [^\\n]*\\n)*`,
+			'g'
+		);
+		// Short form: "      - <name>" list entry
+		const shortFormRe = new RegExp(`\\n[ ]+-[ ]+${appName}\\b[^\\n]*`, 'g');
+
+		compose = compose.replace(longFormRe, '\n');
+		compose = compose.replace(shortFormRe, '');
+	}
+
+	// Remove depends_on blocks that became empty after stripping entries.
+	// An empty depends_on has no deeper-indented child on the next non-blank line.
+	compose = compose.replace(/\n([ ]+)depends_on:\n(?=\1[^ ]|\n)/g, '\n');
+
+	writeFileSync(composePath, compose, 'utf8');
 }
-
-// Strip dangling depends_on entries that reference removed services.
-// Handles both long form (  server:\n    condition: ...) and short form (  - server).
-for (const appName of removed) {
-	// Long form: "      <name>:\n" followed by deeper-indented lines
-	const longFormRe = new RegExp(
-		`\\n([ ]+)${appName}:\\n(?:\\1 [^\\n]*\\n)*`,
-		'g'
-	);
-	// Short form: "      - <name>" list entry
-	const shortFormRe = new RegExp(`\\n[ ]+-[ ]+${appName}\\b[^\\n]*`, 'g');
-
-	compose = compose.replace(longFormRe, '\n');
-	compose = compose.replace(shortFormRe, '');
-}
-
-// Remove depends_on blocks that became empty after stripping entries.
-// An empty depends_on has no deeper-indented child on the next non-blank line.
-compose = compose.replace(/\n([ ]+)depends_on:\n(?=\1[^ ]|\n)/g, '\n');
-
-writeFileSync(composePath, compose, 'utf8');

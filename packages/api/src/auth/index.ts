@@ -36,7 +36,36 @@ const appInitials = appPrefix
 const apiUrl = new URL(parsedEnv.NEXT_PUBLIC_API_URL);
 const appUrl = new URL(parsedEnv.NEXT_PUBLIC_APP_URL);
 
-const useCrossSubDomainCookies = apiUrl.hostname !== appUrl.hostname;
+/**
+ * Narrowest domain that covers both the API and the web app, so a cookie set by
+ * the API is also sent back to it (OAuth state, session) and readable by the app.
+ * It is the longest shared hostname suffix:
+ * - Siblings: `app.example.com` + `api.example.com` -> `example.com`
+ * - Parent/child: `app.example.com` + `api.app.example.com` -> `app.example.com`
+ * Returns undefined when there is no shared parent (e.g. `localhost` vs `127.0.0.1`),
+ * in which case cookies stay host-only.
+ * Must be a bare hostname, never a URL.
+ */
+const getSharedCookieDomain = (hostA: string, hostB: string) => {
+	const labelsA = hostA.split('.').reverse();
+	const labelsB = hostB.split('.').reverse();
+	const shared: string[] = [];
+
+	for (const [i, label] of labelsA.entries()) {
+		if (label !== labelsB[i]) break;
+		shared.push(label);
+	}
+
+	// A single label is a TLD or a bare host like "localhost"; never a valid cookie scope
+	return shared.length >= 2 ? shared.reverse().join('.') : undefined;
+};
+
+const sharedCookieDomain = getSharedCookieDomain(
+	apiUrl.hostname,
+	appUrl.hostname
+);
+const useCrossSubDomainCookies =
+	apiUrl.hostname !== appUrl.hostname && sharedCookieDomain !== undefined;
 
 const plugins = [
 	usernamePlugin({
@@ -49,7 +78,9 @@ const plugins = [
 	passkeyPlugin({
 		origin: appUrl.origin,
 		rpName: parsedEnv.NEXT_PUBLIC_APP_NAME,
-		rpID: apiUrl.hostname,
+		// Must be the web app's hostname (or a parent of it), not the API's:
+		// browsers reject WebAuthn calls whose rpID isn't a suffix of the page's origin
+		rpID: appUrl.hostname,
 		registration: {
 			requireSession: true,
 		},
@@ -129,9 +160,16 @@ const config = {
 	advanced: {
 		cookiePrefix: `${appPrefix}-auth`,
 		useSecureCookies: parsedEnv.NODE_ENV === 'production',
-		crossSubDomainCookies: {
-			enabled: useCrossSubDomainCookies,
-		},
+		// Only needed when the API and app are on different hostnames
+		// See https://better-auth.com/docs/concepts/cookies#cross-subdomain-cookies
+		...(useCrossSubDomainCookies
+			? {
+					crossSubDomainCookies: {
+						enabled: true,
+						domain: sharedCookieDomain,
+					},
+				}
+			: {}),
 		database: {
 			generateId: () => uuidv7(),
 			defaultFindManyLimit: 100,
@@ -193,9 +231,6 @@ const config = {
 		enabled: true,
 		storage: 'memory',
 	},
-	experimental: {
-		joins: false,
-	},
 	secrets: [
 		{
 			value: parsedEnv.BETTER_AUTH_SECRET,
@@ -247,9 +282,12 @@ const config = {
 				fieldName: 'bio',
 				required: false,
 				validator: {
-					input: z.string().max(160, {
-						error: 'Bio must be 160 characters or less',
-					}),
+					input: z
+						.string()
+						.max(160, {
+							error: 'Bio must be 160 characters or less',
+						})
+						.nullable(),
 				},
 			},
 		},
@@ -293,29 +331,44 @@ const config = {
 	plugins,
 } as const satisfies BetterAuthOptions;
 
-const configWithCustomSession = {
+async function getCustomSession({
+	user,
+	session,
+}: Parameters<
+	Parameters<
+		typeof customSessionPlugin<Record<string, never>, typeof config>
+	>[0]
+>[0]) {
+	const target = await findTargetUser(user.id);
+
+	if (!target) {
+		throw new Error('User not found for custom session');
+	}
+
+	const actor = createActorFromUser(target.auth);
+
+	return {
+		actor,
+		user: target.view,
+		session,
+		ability: buildAbilityForActor(actor),
+		primaryRole: getPrimaryRole(actor.roles),
+	};
+}
+
+const customSession: ReturnType<
+	typeof customSessionPlugin<
+		Awaited<ReturnType<typeof getCustomSession>>,
+		typeof config
+	>
+> = customSessionPlugin(getCustomSession, config);
+
+const configWithCustomSession: Omit<typeof config, 'plugins'> & {
+	readonly plugins: [...typeof config.plugins, typeof customSession];
+} = {
 	...config,
-	plugins: [
-		...config.plugins,
-		customSessionPlugin(async ({ user, session }) => {
-			const target = await findTargetUser(user.id);
-
-			if (!target) {
-				throw new Error('User not found for custom session');
-			}
-
-			const actor = createActorFromUser(target.auth);
-
-			return {
-				actor,
-				user: target.view,
-				session,
-				ability: buildAbilityForActor(actor),
-				primaryRole: getPrimaryRole(actor.roles),
-			};
-		}, config),
-	],
-} as const satisfies BetterAuthOptions;
+	plugins: [...config.plugins, customSession],
+};
 
 export type Auth = ReturnType<
 	typeof createAuth<typeof configWithCustomSession>

@@ -4,13 +4,29 @@
 
 ENV ?= development
 PROFILE ?=
+# Compose project name (-p); CI/CD sets this so containers are found by project label
+COMPOSE_PROJECT_NAME ?=
+DEPLOYMENT ?= isolated
 
 VALID_ENVS := production development staging
 ifeq ($(filter $(ENV),$(VALID_ENVS)),)
 $(error Invalid ENV '$(ENV)'. Use: $(VALID_ENVS))
 endif
 
+VALID_DEPLOYMENTS := isolated external
+ifeq ($(filter $(DEPLOYMENT),$(VALID_DEPLOYMENTS)),)
+$(error Invalid DEPLOYMENT '$(DEPLOYMENT)'. Use: $(VALID_DEPLOYMENTS))
+endif
+
 ENV_FILE ?= .env.$(ENV)
+
+# Production and staging can use a private database/network or shared external
+# infrastructure. Development always uses the development Compose file.
+ifeq ($(ENV),development)
+COMPOSE_CONFIG ?= deploy/compose/compose.dev.yaml
+else
+COMPOSE_CONFIG ?= deploy/compose/compose.prod-$(DEPLOYMENT).yaml
+endif
 
 # Runtime env_file paths are resolved relative to the compose file directory.
 # Default assumes compose files in deploy/compose and env files in repo root.
@@ -18,6 +34,8 @@ RUNTIME_ENV_FILE ?= $(if $(filter /%,$(ENV_FILE)),$(ENV_FILE),../../$(ENV_FILE))
 export RUNTIME_ENV_FILE
 
 COMPOSE := docker compose \
+	$(if $(COMPOSE_PROJECT_NAME),-p $(COMPOSE_PROJECT_NAME),) \
+	-f $(COMPOSE_CONFIG) \
 	--env-file $(ENV_FILE) \
 	$(if $(PROFILE),--profile $(PROFILE),)
 
@@ -68,6 +86,9 @@ help:
 	@echo ""
 	@echo "Env:"
 	@echo "  ENV=staging PROFILE=deploy make docker-up"
+	@echo "  DEPLOYMENT=isolated|external (default: isolated; production/staging only)"
+	@echo "  DEPLOYMENT=external ENV=production PROFILE=deploy make docker-up"
+	@echo "  DEPLOYMENT=isolated ENV=production PROFILE=deploy make docker-up"
 	@echo ""
 	@echo "Args:"
 	@echo "  make docker-logs ARGS=\"--tail=200\""
@@ -77,6 +98,8 @@ docker-services:
 	@echo "Available services: $(COMPOSE_SERVICES)"
 docker-info:
 	@echo "ENV=$(ENV)"
+	@echo "DEPLOYMENT=$(DEPLOYMENT)"
+	@echo "COMPOSE_CONFIG=$(COMPOSE_CONFIG)"
 	@echo "ENV_FILE=$(ENV_FILE)"
 	@echo "RUNTIME_ENV_FILE=$(RUNTIME_ENV_FILE)"
 	@echo "COMPOSE=$(COMPOSE)"

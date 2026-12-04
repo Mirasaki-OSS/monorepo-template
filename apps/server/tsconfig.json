@@ -2,9 +2,10 @@
 	"extends": "@md-oss/config/tsconfig.isomorphic.json",
 	"compilerOptions": {
 		"outDir": "./dist",
-		"rootDir": "./src",
-		"jsx": "preserve"
+		"rootDirs": ["./src", "./tests"],
+		"jsx": "preserve",
+		"types": ["node"]
 	},
-	"include": ["src"],
+	"include": ["src", "tests"],
 	"exclude": ["node_modules", "dist"]
 }

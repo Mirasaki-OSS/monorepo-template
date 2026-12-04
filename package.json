@@ -17,13 +17,13 @@
 		"check:circular": "node scripts/node/madge-monorepo.mjs --check=circular",
 		"check:orphans": "node scripts/node/madge-monorepo.mjs --check=orphans",
 		"check:outdated": "pnpm outdated -r",
-		"clean": "turbo run clean && git clean -xdf node_modules .turbo .tmp pnpm-lock.yaml deploy/docker/context-report deploy/compose/.buildx-cache",
+		"clean": "turbo run clean && git clean -xdf node_modules .turbo .turbo-cache .tmp pnpm-lock.yaml deploy/docker/context-report deploy/compose/.buildx-cache",
 		"db:generate": "pnpm --filter @md-oss/db db:generate",
 		"db:migrate": "pnpm --filter @md-oss/db db:migrate",
 		"db:push": "pnpm --filter @md-oss/db db:push",
 		"db:reset": "pnpm --filter @md-oss/db db:reset",
 		"db:seed": "pnpm --filter @md-oss/db db:seed:dev -- --count 10000 --batch-size 1000 --seed 42",
-		"dev": "turbo run dev",
+		"dev": "./scripts/bash/ensure-redis.sh && turbo run dev",
 		"lint": "pnpm exec biome lint --write --unsafe",
 		"format": "pnpm exec biome format --write",
 		"gen:app": "turbo gen workspace --type app",
@@ -35,17 +35,17 @@
 		"gen:migrations": "pnpm --filter @md-oss/db db:generate",
 		"gen:package": "turbo gen package",
 		"start": "turbo run start",
-		"test": "turbo run test",
+		"test": "tsx --test tests/workspace-packages.test.mjs && turbo run test",
 		"typecheck": "turbo run typecheck",
-		"up:minor": "pnpm-update-catalogs && pnpm up -r && pnpm script:fdm",
-		"up:major": "pnpm-update-catalogs --latest && pnpm up -r --latest && pnpm script:fdm",
+		"up:minor": "pnpm-update-catalogs --catalogs default && pnpm up -r && pnpm script:fdm",
+		"up:major": "pnpm-update-catalogs --latest --catalogs default && pnpm up -r --latest '!keyv' && pnpm up -r keyv && pnpm script:fdm",
 		"publish:ci": "pnpm run checks:ci && pnpm run build --filter={./vendor/*} && turbo run typecheck --filter={./vendor/*} && changeset version && changeset publish",
 		"publish:dryrun": "pnpm -r publish --access public --report-summary --dry-run --no-git-checks",
 		"script:fdm": "pnpm dedupe && pnpm exec md-oss-find-dependency-mismatches",
 		"script:sl": "tsx ./scripts/node/sync-licenses.ts"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.4.15",
+		"@biomejs/biome": "catalog:",
 		"@changesets/cli": "catalog:",
 		"@md-oss/scripts": "workspace:^",
 		"@turbo/gen": "catalog:",
@@ -53,8 +53,20 @@
 		"glob": "catalog:",
 		"lefthook": "catalog:",
 		"madge": "catalog:",
-		"pnpm-update-catalogs": "^1.0.4",
+		"pnpm-update-catalogs": "catalog:",
 		"tsx": "catalog:",
 		"turbo": "catalog:"
+	},
+	"pnpm": {
+		"overrides": {
+			"@better-auth/utils": "0.5.0"
+		},
+		"onlyBuiltDependencies": [
+			"cbor-extract",
+			"esbuild",
+			"lefthook",
+			"pnpm-update-catalogs",
+			"sharp"
+		]
 	}
 }

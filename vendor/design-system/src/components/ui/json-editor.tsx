@@ -1,9 +1,9 @@
 'use client';
 
+import { Textarea } from '@md-oss/design-system/components/ui/textarea';
 import { cn } from '@md-oss/design-system/lib/utils';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { Textarea } from './textarea';
 
 interface JSONEditorProps
 	extends Omit<

@@ -4,6 +4,9 @@ import superjson from 'superjson';
 import { ZodError } from 'zod/v4';
 import type { Context } from './context';
 
+export { createFrontendErrorReportRouter } from './modules/frontend-errors';
+export { createObjectStorageRouter } from './modules/object-storage';
+
 function getValidationErrorDetails(cause: unknown) {
 	if (cause instanceof ZodError) {
 		return {

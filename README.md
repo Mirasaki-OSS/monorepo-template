@@ -1,6 +1,6 @@
 # Monorepo
 
-[![Checked with Biome](https://img.shields.io/badge/Checked_with-Biome-60a5fa.png?style=flat&logo=biome)](https://biomejs.dev)
+[![Checked with Biome](https://raster.shields.io/badge/Checked_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev)
 
 Heavily opinionated monorepo template for modern web development, built with [Next.js](https://nextjs.org/), [Turborepo](https://turborepo.dev/), and more.
 
@@ -19,7 +19,7 @@ Heavily opinionated monorepo template for modern web development, built with [Ne
 
 ```bash
 ├── apps/                 # Consumers: The applications implementing vendor/ and packages/
-├── deploy                # Docker, and compose, deployment artifacts
+├── deploy/               # Docker, and compose, deployment artifacts
 ├── packages/             # Non-published (local) packages - these are generally recreated/modified for each project
 ├── vendor/               # Published packages/libraries - optionally included in template repo through preserve-list
 │                         # Please note: `./vendor` packages are moved into `./packages` if preserved
@@ -30,8 +30,12 @@ Heavily opinionated monorepo template for modern web development, built with [Ne
 
 > [!IMPORTANT]
 > After creating a new repository with GitHub's "Use this template" button, you must run the `Prepare Template` workflow manually from the Actions tab before working in the repo. This step removes template-only files, personalizes the repository, and applies your selected package list:
-> 
+>
 > Open `Actions` -> `Prepare Template` -> `Run workflow`, then choose the apps, packages, and vendor libraries you want to preserve as local workspaces (packages). Anything not preserved will fall back to its current published package version when possible.
+
+Select `preserve-docs` to retain the documentation site and its source metadata; this also preserves the web app and its dependencies. Selecting `apps-web` without `preserve-docs` retains the web app without the documentation integration.
+
+The `preserve-extra` input accepts workspaces that do not fit in the checkbox list.
 
 <!--
   Note: We cannot include a link to the action here, because the action we want the user to execute is

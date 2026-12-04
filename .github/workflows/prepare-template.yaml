@@ -17,6 +17,10 @@ on:
         type: string
         required: false
         default: ""
+      preserve-docs:
+        description: "Preserve web documentation (also preserves apps/web and its dependencies)"
+        type: boolean
+        default: false
       apps-cli:
         description: "apps/cli (@md-oss/cli — CLI application)"
         type: boolean
@@ -37,24 +41,36 @@ on:
         description: "packages/auth (@md-oss/auth — Authentication using better-auth)"
         type: boolean
         default: false
+      packages-authz:
+        description: "packages/authz (@md-oss/authz — CASL-based RBAC permissions and authorization helpers)"
+        type: boolean
+        default: false
       packages-db:
         description: "packages/db (@md-oss/db — Database access layer using drizzle-orm (PostgreSQL))"
         type: boolean
         default: false
       packages-email:
-        description: "packages/email (@md-oss/email — Transactional auth/account emails with React Email templates and Resend)"
+        description: "packages/email (@md-oss/email — Transactional auth and account emails powered by React Email templates and Resend)"
         type: boolean
         default: false
       packages-utils:
         description: "packages/utils (@md-oss/utils — Shared utilities)"
         type: boolean
         default: true
+      vendor-admin-ui:
+        description: "vendor/admin-ui (@md-oss/admin-ui — Reusable administration UI and data table utilities)"
+        type: boolean
+        default: false
       vendor-analytics:
         description: "vendor/analytics (@md-oss/analytics — Next.js analytics helpers with Vercel Analytics + optional Google Analytics)"
         type: boolean
         default: false
       vendor-api-types:
         description: "vendor/api-types (@md-oss/api-types — Type-safe API contracts, client factory, and handler helpers built on Zod)"
+        type: boolean
+        default: false
+      vendor-auth-ui:
+        description: "vendor/auth-ui (@md-oss/auth-ui — Authentication UI components, plugins, and email templates)"
         type: boolean
         default: false
       vendor-cache:
@@ -89,26 +105,11 @@ on:
         description: "vendor/migrations (@md-oss/migrations — Lightweight migration runner with registry, validation, progress, and rollback support)"
         type: boolean
         default: false
-      vendor-mutex:
-        description: "vendor/mutex (@md-oss/mutex — Mutex manager with automatic cleanup and TTL support)"
-        type: boolean
-        default: false
-      vendor-observability:
-        description: "vendor/observability (@md-oss/observability — Structured logging with Pino)"
-        type: boolean
-        default: false
-      vendor-scripts:
-        description: "vendor/scripts (@md-oss/scripts — Reusable monorepo maintenance scripts)"
-        type: boolean
-        default: false
-      vendor-security:
-        description: "vendor/security (@md-oss/security — Cryptographic utilities for encryption, signed URLs, and secure streaming)"
-        type: boolean
-        default: false
-      vendor-serdes:
-        description: "vendor/serdes (@md-oss/serdes — Serializer/Deserializer for JSON, YAML, TOML, MessagePack, and CBOR)"
-        type: boolean
-        default: false
+      preserve-extra:
+        description: "Additional workspaces to preserve (comma/space/newline separated): vendor/mutex, vendor/object-storage, vendor/observability, vendor/scripts, vendor/security, vendor/serdes"
+        type: string
+        required: false
+        default: ""
       # GEN:END:INPUTS
   # Run on first push in the generated repo (run_number starts at 1 per repo)
   # Note: This workflow file should be removed after running successfully once
@@ -117,7 +118,6 @@ on:
   #   branches:
   #     - main
   #     - master
-
 # Ensure this only runs once when the repository is first created
 concurrency:
   group: prepare-template
@@ -166,6 +166,8 @@ jobs:
       - name: Build preserve list from checkbox inputs
         id: preserve
         shell: bash
+        env:
+          EXTRA_WORKSPACES: ${{ inputs.preserve-extra }}
         run: |
           list=()
           [[ "${{ inputs.apps-cli }}" == "true" ]] && list+=(apps/cli)
@@ -173,11 +175,14 @@ jobs:
           [[ "${{ inputs.apps-web }}" == "true" ]] && list+=(apps/web)
           [[ "${{ inputs.packages-api }}" == "true" ]] && list+=(packages/api)
           [[ "${{ inputs.packages-auth }}" == "true" ]] && list+=(packages/auth)
+          [[ "${{ inputs.packages-authz }}" == "true" ]] && list+=(packages/authz)
           [[ "${{ inputs.packages-db }}" == "true" ]] && list+=(packages/db)
           [[ "${{ inputs.packages-email }}" == "true" ]] && list+=(packages/email)
           [[ "${{ inputs.packages-utils }}" == "true" ]] && list+=(packages/utils)
+          [[ "${{ inputs.vendor-admin-ui }}" == "true" ]] && list+=(vendor/admin-ui)
           [[ "${{ inputs.vendor-analytics }}" == "true" ]] && list+=(vendor/analytics)
           [[ "${{ inputs.vendor-api-types }}" == "true" ]] && list+=(vendor/api-types)
+          [[ "${{ inputs.vendor-auth-ui }}" == "true" ]] && list+=(vendor/auth-ui)
           [[ "${{ inputs.vendor-cache }}" == "true" ]] && list+=(vendor/cache)
           [[ "${{ inputs.vendor-common }}" == "true" ]] && list+=(vendor/common)
           [[ "${{ inputs.vendor-config }}" == "true" ]] && list+=(vendor/config)
@@ -186,11 +191,21 @@ jobs:
           [[ "${{ inputs.vendor-discord }}" == "true" ]] && list+=(vendor/discord)
           [[ "${{ inputs.vendor-http-client }}" == "true" ]] && list+=(vendor/http-client)
           [[ "${{ inputs.vendor-migrations }}" == "true" ]] && list+=(vendor/migrations)
-          [[ "${{ inputs.vendor-mutex }}" == "true" ]] && list+=(vendor/mutex)
-          [[ "${{ inputs.vendor-observability }}" == "true" ]] && list+=(vendor/observability)
-          [[ "${{ inputs.vendor-scripts }}" == "true" ]] && list+=(vendor/scripts)
-          [[ "${{ inputs.vendor-security }}" == "true" ]] && list+=(vendor/security)
-          [[ "${{ inputs.vendor-serdes }}" == "true" ]] && list+=(vendor/serdes)
+          extra="$EXTRA_WORKSPACES"
+          if [[ -n "${extra}" ]]; then
+            while IFS= read -r item; do
+              [[ -z "${item}" ]] && continue
+              case "${item}" in
+                vendor/mutex) list+=("vendor/mutex") ;;
+                vendor/object-storage) list+=("vendor/object-storage") ;;
+                vendor/observability) list+=("vendor/observability") ;;
+                vendor/scripts) list+=("vendor/scripts") ;;
+                vendor/security) list+=("vendor/security") ;;
+                vendor/serdes) list+=("vendor/serdes") ;;
+                *) echo "Ignoring unknown workspace in preserve-extra: ${item}" ;;
+              esac
+            done < <(printf '%s' "${extra}" | tr ',\n\t' '   ' | xargs -n1)
+          fi
           result=""
           for item in "${list[@]}"; do
             result="${result:+${result},}${item}"
@@ -204,6 +219,7 @@ jobs:
           REPO_OWNER: ${{ inputs['new-owner'] != '' && inputs['new-owner'] || github.repository_owner }}
           REPO_NAME: ${{ inputs['new-name'] != '' && inputs['new-name'] || github.event.repository.name }}
           PRESERVE_LIST: ${{ steps.preserve.outputs.list }}
+          PRESERVE_DOCS: ${{ inputs.preserve-docs }}
 
       - name: Verify preparation
         run: |
@@ -223,5 +239,5 @@ jobs:
           tagging_message: "v0.1.0"
           file_pattern: |
             .
-          status_options: '--untracked-files=no'
+          status_options: "--untracked-files=no"
           skip_dirty_check: true

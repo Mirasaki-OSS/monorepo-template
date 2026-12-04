@@ -7,12 +7,19 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 REPO_OWNER="${REPO_OWNER:-${1:-}}"
 REPO_NAME="${REPO_NAME:-${2:-}}"
 PRESERVE_LIST="${PRESERVE_LIST:-${3:-}}"
+PRESERVE_DOCS="${PRESERVE_DOCS:-false}"
+if [[ "$PRESERVE_DOCS" != "true" && "$PRESERVE_DOCS" != "false" ]]; then
+  fail "PRESERVE_DOCS must be true or false"
+fi
+export PRESERVE_DOCS
 
 log_section "Preparing repository from template"
 
 # Preserve packages before cleanup
 log_info "Preserving packages for template..."
 REPO_OWNER="$REPO_OWNER" REPO_NAME="$REPO_NAME" PRESERVE_LIST="$PRESERVE_LIST" "$(dirname "${BASH_SOURCE[0]}")/preserve-packages.sh"
+
+node "$(get_project_root)/scripts/node/configure-template-docs.mjs" "$(get_project_root)" "$PRESERVE_DOCS"
 
 # Run cleanup to remove template-only files
 log_info "Running cleanup task..."
@@ -21,6 +28,11 @@ log_info "Running cleanup task..."
 # Personalize repository with new owner's namespace
 log_info "Personalizing repository..."
 REPO_OWNER="$REPO_OWNER" REPO_NAME="$REPO_NAME" "$(dirname "${BASH_SOURCE[0]}")/personalize.sh" "$REPO_OWNER" "$REPO_NAME"
+
+if [[ "$PRESERVE_DOCS" == "true" ]]; then
+  log_info "Refreshing preserved documentation..."
+  (cd "$(get_project_root)/apps/web" && node scripts/materialize-external-docs.mjs)
+fi
 
 # Remove transient node script used during personalization
 RESTORE_SCOPE_SCRIPT="$(get_project_root)/scripts/node/restore-nonlocal-scoped-deps.mjs"
