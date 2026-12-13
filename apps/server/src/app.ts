@@ -5,6 +5,7 @@ import {
 } from '@md-oss/api';
 import { auth } from '@md-oss/api/auth';
 import { createContext } from '@md-oss/api/context';
+import openapiDocument from '@md-oss/api/openapi';
 import { appRouter } from '@md-oss/api/routers';
 import {
 	AVATAR_PROFILE_NAME,
@@ -92,6 +93,18 @@ app.use(
 		createContext: (_opts, context) => {
 			return createContext({ context });
 		},
+	})
+);
+
+app.get('/openapi.json', (context) =>
+	context.json({
+		...openapiDocument,
+		servers: [
+			{
+				url: parsedEnv.NEXT_PUBLIC_API_URL,
+				description: 'Configured API server',
+			},
+		],
 	})
 );
 

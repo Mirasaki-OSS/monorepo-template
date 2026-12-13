@@ -17,7 +17,8 @@
 		"./context": "./src/context.ts",
 		"./env": "./src/env.ts",
 		"./types": "./src/types.ts",
-		"./routers": "./src/routers/index.ts"
+		"./routers": "./src/routers/index.ts",
+		"./openapi": "./src/openapi.ts"
 	},
 	"publishConfig": {
 		"main": "./dist/index.cjs",
@@ -92,6 +93,16 @@
 				"import": {
 					"types": "./dist/routers/index.d.mts",
 					"default": "./dist/routers/index.mjs"
+				}
+			},
+			"./openapi": {
+				"require": {
+					"types": "./dist/openapi.d.cts",
+					"default": "./dist/openapi.cjs"
+				},
+				"import": {
+					"types": "./dist/openapi.d.mts",
+					"default": "./dist/openapi.mjs"
 				}
 			}
 		}

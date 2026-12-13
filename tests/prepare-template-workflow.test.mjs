@@ -70,6 +70,12 @@ function prepareFixture(preserveList, preserveDocs, verify) {
 			'scripts/node/configure-template-docs.mjs',
 			'scripts/bash/template/no-docs-home-layout.txt',
 			'tests/workspace-packages.test.mjs',
+			'apps/web/tests/server-api-reference.test.ts',
+			'apps/web/tests/auth-api-reference.test.ts',
+			'apps/server/docs/auth-api-reference.mdx',
+			'apps/web/content/docs/apps/server/auth-api-reference.mdx',
+			'apps/web/src/components/mdx/auth-api-data.ts',
+			'apps/web/src/components/mdx/auth-api-reference.tsx',
 		]) {
 			const source = join(root, file);
 			if (!existsSync(source)) continue;
@@ -232,6 +238,8 @@ describe('prepare-template workflow', () => {
 				'apps/web/src/layouts/notebook',
 				'apps/web/source.config.ts',
 				'apps/web/scripts/materialize-external-docs.mjs',
+				'apps/web/tests/server-api-reference.test.ts',
+				'apps/web/tests/auth-api-reference.test.ts',
 				'apps/web/public/dependency-graphs',
 				'apps/web/docs',
 				'packages/design-system/docs',
@@ -245,6 +253,7 @@ describe('prepare-template workflow', () => {
 				readFileSync(join(directory, 'apps/web/package.json'))
 			);
 			assert.ok(!manifest.dependencies['fumadocs-ui']);
+			assert.ok(!manifest.dependencies['fumadocs-openapi']);
 			assert.ok(!manifest.devDependencies['@fumadocs/cli']);
 			assert.ok(!manifest.scripts.postinstall);
 			assert.ok(!manifest.scripts['docs:sync']);
@@ -291,6 +300,24 @@ describe('prepare-template workflow', () => {
 		});
 	});
 
+	it('removes the authentication reference when docs are disabled', () => {
+		prepareFixture('apps/server', false, (directory) => {
+			assert.doesNotMatch(
+				readFileSync(join(directory, 'packages/api/src/auth/index.ts'), 'utf8'),
+				/openAPIPlugin/
+			);
+			for (const path of [
+				'apps/server/tests/app-proxy.test.ts',
+				'apps/server/README.md',
+			]) {
+				assert.doesNotMatch(
+					readFileSync(join(directory, path), 'utf8'),
+					/open-api\/generate-schema/
+				);
+			}
+		});
+	});
+
 	it('preserves and refreshes the documentation pipeline when selected alone', () => {
 		prepareFixture('apps/cli', true, (directory) => {
 			for (const path of [
@@ -299,6 +326,10 @@ describe('prepare-template workflow', () => {
 				'apps/web/content/docs/guides/getting-started.mdx',
 				'apps/web/content/docs/packages/design-system/index.mdx',
 				'apps/web/scripts/materialize-external-docs.mjs',
+				'apps/web/tests/server-api-reference.test.ts',
+				'apps/web/tests/auth-api-reference.test.ts',
+				'apps/web/content/docs/apps/server/auth-api-reference.mdx',
+				'apps/web/src/components/mdx/auth-api-reference.tsx',
 				'packages/design-system/docs/meta.json',
 				'docs/index-frontmatter.yaml',
 			]) {
@@ -306,6 +337,10 @@ describe('prepare-template workflow', () => {
 			}
 			const webManifest = JSON.parse(
 				readFileSync(join(directory, 'apps/web/package.json'))
+			);
+			assert.match(
+				readFileSync(join(directory, 'packages/api/src/auth/index.ts'), 'utf8'),
+				/openAPIPlugin/
 			);
 			assert.match(
 				webManifest.scripts['docs:sync'],

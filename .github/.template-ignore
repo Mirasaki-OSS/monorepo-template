@@ -53,6 +53,8 @@ apps/web/src/layouts/docs
 apps/web/src/layouts/notebook
 apps/web/scripts/docs-invariants.mjs
 apps/web/scripts/materialize-external-docs.mjs
+apps/web/tests/server-api-reference.test.ts
+apps/web/tests/auth-api-reference.test.ts
 apps/web/source.config.ts
 apps/web/cli.json
 apps/web/public/dependency-graphs

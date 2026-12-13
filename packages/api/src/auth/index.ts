@@ -17,6 +17,7 @@ import {
 	captcha as captchaPlugin,
 	customSession as customSessionPlugin,
 	magicLink as magicLinkPlugin,
+	openAPI as openAPIPlugin,
 	username as usernamePlugin,
 } from 'better-auth/plugins';
 import { v7 as uuidv7 } from 'uuid';
@@ -68,6 +69,7 @@ const useCrossSubDomainCookies =
 	apiUrl.hostname !== appUrl.hostname && sharedCookieDomain !== undefined;
 
 const plugins = [
+	openAPIPlugin({ disableDefaultReference: true }),
 	usernamePlugin({
 		minUsernameLength: 3,
 		maxUsernameLength: 32,

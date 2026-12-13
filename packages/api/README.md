@@ -24,6 +24,11 @@ The package currently exposes:
   browser error-reporting controller with an origin and rate-limit policy
 - validated environment helpers from `@md-oss/api/env`
 - shared type exports from `@md-oss/api/types`
+- the OpenAPI contract for the server's HTTP endpoints from
+  `@md-oss/api/openapi` (also served by `@md-oss/server` at `/openapi.json`)
+
+The OpenAPI document covers the server's direct HTTP routes. The tRPC API is
+described by the `AppRouter` type and is mounted separately at `/api/v1/trpc`.
 
 ## Usage
 

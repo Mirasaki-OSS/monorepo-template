@@ -15,6 +15,7 @@ test('applies client IP validation to all server routes', async () => {
 	const peer = { incoming: { socket: { remoteAddress: '10.0.0.1' } } };
 	for (const [path, method] of [
 		['/', 'GET'],
+		['/openapi.json', 'GET'],
 		['/api/auth/get-session', 'GET'],
 		['/api/v1/trpc/healthCheck', 'GET'],
 		['/api/v1/frontend-errors', 'POST'],
@@ -30,6 +31,7 @@ test('applies client IP validation to all server routes', async () => {
 
 	for (const path of [
 		'/',
+		'/openapi.json',
 		'/api/auth/get-session',
 		'/api/v1/trpc/healthCheck',
 	]) {
@@ -45,6 +47,29 @@ test('applies client IP validation to all server routes', async () => {
 		Origin: 'http://localhost:3000',
 		'x-forwarded-for': '198.51.100.1',
 	};
+
+	const openapiResponse = await app.request('/openapi.json', { headers }, peer);
+	assert.equal(openapiResponse.status, 200);
+	const openapi = await openapiResponse.json();
+	assert.equal(openapi.servers[0].url, 'http://localhost:4000');
+	assert.ok(Object.hasOwn(openapi.paths, '/api/v1/frontend-errors'));
+
+	const authSchemaResponse = await app.request(
+		'/api/auth/open-api/generate-schema',
+		{ headers },
+		peer
+	);
+	assert.equal(authSchemaResponse.status, 200);
+	const authSchema = await authSchemaResponse.json();
+	assert.ok(Object.hasOwn(authSchema.paths, '/sign-in/email'));
+	assert.ok(Object.hasOwn(authSchema.paths, '/sign-in/magic-link'));
+	const authReference = await app.request(
+		'/api/auth/reference',
+		{ headers },
+		peer
+	);
+	assert.equal(authReference.status, 404);
+
 	const profile = await app.request(
 		'/api/v1/storage/avatars',
 		{ headers },

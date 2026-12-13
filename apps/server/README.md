@@ -10,7 +10,7 @@ Hono-based HTTP server for the monorepo template.
 - [Routes](#routes)
 - [Structure](#structure)
 
-**📖 For detailed Cloudflare proxy configuration, see [docs/cloudflare-proxies.md](./docs/cloudflare-proxies.md)**
+**📖 For Cloudflare proxy configuration, see [docs/cloudflare-proxies.md](./docs/cloudflare-proxies.md)**
 
 ## Overview
 
@@ -86,13 +86,19 @@ Configure additional per-client rate limiting and bot protection at the edge.
 The current application surface is intentionally small:
 
 - `GET /` returns a plain `OK` response for a basic health probe.
+- `GET /openapi.json` serves the OpenAPI document for the server's HTTP endpoints.
 - `GET|POST /api/auth/*` delegates to the Better Auth handler.
-- `/api/v1/trpc/*` exposes the tRPC API defined in `@md-oss/api`.
+- `GET /api/auth/open-api/generate-schema` exposes the configured Better Auth
+  OpenAPI schema publicly; its standalone Scalar reference is disabled. The
+  web documentation renders it at `/docs/apps/server/auth-api-reference`.
 - `POST /api/v1/frontend-errors` accepts browser error reports from the
   configured `CORS_ORIGIN`, including from unauthenticated visitors. It requires JSON
   and returns `204` on acceptance, `400`/`413`/`415` for invalid input, `403`
   for an unapproved origin, `429` when limited, and `503` if the limiter is
   unavailable.
+
+> [!NOTE]
+> The API exposes a tRPC interface at `/api/v1/trpc/*`, which is defined in [`@md-oss/api`](/docs/packages/api).
 
 ### Frontend error reporting
 

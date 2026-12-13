@@ -66,6 +66,7 @@ catalog:
   embla-carousel-react: ^8.6.0
   fumadocs-core: 16.19.9
   fumadocs-mdx: 15.6.5
+  fumadocs-openapi: ^12.6.11
   fumadocs-ui: 16.19.9
   glob: ^15.0.0
   hono: ^4.13.23

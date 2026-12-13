@@ -27,6 +27,7 @@ const docsDependencies = [
 	'@types/mdx',
 	'fumadocs-core',
 	'fumadocs-mdx',
+	'fumadocs-openapi',
 	'fumadocs-ui',
 	'katex',
 	'mermaid',
@@ -206,7 +207,7 @@ if (existsSync(join(web, 'package.json'))) {
 	]);
 	edit('apps/web/src/app/global.css', [
 		[
-			'@import "fumadocs-ui/css/shadcn.css";\n@import "fumadocs-ui/css/preset.css";\n',
+			'@import "fumadocs-ui/css/shadcn.css";\n@import "fumadocs-ui/css/preset.css";\n@import "fumadocs-openapi/css/preset.css";\n',
 			'',
 		],
 		[
@@ -256,6 +257,30 @@ if (existsSync(join(web, 'package.json'))) {
 	]);
 	edit('deploy/docker/web.Dockerfile', [
 		['# Note: git required for fumadocs plugin\n', ''],
+	]);
+}
+
+if (existsSync(join(root, 'packages/api/src/auth/index.ts'))) {
+	edit('packages/api/src/auth/index.ts', [
+		['\topenAPI as openAPIPlugin,\n', ''],
+		['\topenAPIPlugin({ disableDefaultReference: true }),\n', ''],
+	]);
+}
+
+if (existsSync(join(root, 'apps/server/tests/app-proxy.test.ts'))) {
+	removeSection(
+		'apps/server/tests/app-proxy.test.ts',
+		'\tconst authSchemaResponse =',
+		'\tconst profile ='
+	);
+}
+
+if (existsSync(join(root, 'apps/server/README.md'))) {
+	edit('apps/server/README.md', [
+		[
+			'- `GET /api/auth/open-api/generate-schema` exposes the configured Better Auth\n  OpenAPI schema publicly; its standalone Scalar reference is disabled. The\n  web documentation renders it at `/docs/apps/server/auth-api-reference`.\n',
+			'',
+		],
 	]);
 }
 
