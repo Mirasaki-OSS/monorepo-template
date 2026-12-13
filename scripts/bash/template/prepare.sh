@@ -20,6 +20,7 @@ log_info "Preserving packages for template..."
 REPO_OWNER="$REPO_OWNER" REPO_NAME="$REPO_NAME" PRESERVE_LIST="$PRESERVE_LIST" "$(dirname "${BASH_SOURCE[0]}")/preserve-packages.sh"
 
 node "$(get_project_root)/scripts/node/configure-template-docs.mjs" "$(get_project_root)" "$PRESERVE_DOCS"
+node "$(get_project_root)/scripts/node/configure-template-cms.mjs" "$(get_project_root)"
 
 # Run cleanup to remove template-only files
 log_info "Running cleanup task..."

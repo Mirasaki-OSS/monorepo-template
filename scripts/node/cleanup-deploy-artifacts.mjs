@@ -57,6 +57,8 @@ for (const filename of dockerfiles) {
 	}
 }
 
+if (removed.includes('cms')) removed.push('cms-migrate');
+
 if (removed.length === 0) {
 	console.log('No Docker artifacts to clean up.');
 	process.exit(0);
@@ -102,6 +104,9 @@ for (const composePath of composePaths) {
 	// Remove depends_on blocks that became empty after stripping entries.
 	// An empty depends_on has no deeper-indented child on the next non-blank line.
 	compose = compose.replace(/\n([ ]+)depends_on:\n(?=\1[^ ]|\n)/g, '\n');
+	if (removed.includes('cms')) {
+		compose = compose.replace(/\nvolumes:\n {2}cms_media:\s*$/m, '\n');
+	}
 
 	writeFileSync(composePath, compose, 'utf8');
 }

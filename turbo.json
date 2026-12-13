@@ -5,6 +5,11 @@
 	"globalEnv": ["NODE_ENV"],
 	"globalPassThroughEnv": [
 		"DATABASE_URL",
+		"CMS_DATABASE_URL",
+		"CMS_API_URL",
+		"CMS_PUBLIC_URL",
+		"CMS_MEDIA_DIR",
+		"PAYLOAD_SECRET",
 		"CORS_ORIGIN",
 		"BETTER_AUTH_SECRET",
 		"NEXT_PUBLIC_API_URL",

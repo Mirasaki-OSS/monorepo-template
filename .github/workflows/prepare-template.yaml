@@ -25,6 +25,10 @@ on:
         description: "apps/cli (@md-oss/cli — CLI application)"
         type: boolean
         default: true
+      apps-cms:
+        description: "apps/cms (@md-oss/cms — Payload content management application)"
+        type: boolean
+        default: false
       apps-server:
         description: "apps/server (@md-oss/server — API server application)"
         type: boolean
@@ -101,12 +105,8 @@ on:
         description: "vendor/http-client (@md-oss/http-client — Fetch-based HTTP client with retries, timeouts, and typed results)"
         type: boolean
         default: false
-      vendor-migrations:
-        description: "vendor/migrations (@md-oss/migrations — Lightweight migration runner with registry, validation, progress, and rollback support)"
-        type: boolean
-        default: false
       preserve-extra:
-        description: "Additional workspaces to preserve (comma/space/newline separated): vendor/mutex, vendor/object-storage, vendor/observability, vendor/scripts, vendor/security, vendor/serdes"
+        description: "Additional workspaces to preserve (comma/space/newline separated): vendor/migrations, vendor/mutex, vendor/object-storage, vendor/observability, vendor/scripts, vendor/security, vendor/serdes"
         type: string
         required: false
         default: ""
@@ -171,6 +171,7 @@ jobs:
         run: |
           list=()
           [[ "${{ inputs.apps-cli }}" == "true" ]] && list+=(apps/cli)
+          [[ "${{ inputs.apps-cms }}" == "true" ]] && list+=(apps/cms)
           [[ "${{ inputs.apps-server }}" == "true" ]] && list+=(apps/server)
           [[ "${{ inputs.apps-web }}" == "true" ]] && list+=(apps/web)
           [[ "${{ inputs.packages-api }}" == "true" ]] && list+=(packages/api)
@@ -190,12 +191,12 @@ jobs:
           [[ "${{ inputs.vendor-design-system }}" == "true" ]] && list+=(vendor/design-system)
           [[ "${{ inputs.vendor-discord }}" == "true" ]] && list+=(vendor/discord)
           [[ "${{ inputs.vendor-http-client }}" == "true" ]] && list+=(vendor/http-client)
-          [[ "${{ inputs.vendor-migrations }}" == "true" ]] && list+=(vendor/migrations)
           extra="$EXTRA_WORKSPACES"
           if [[ -n "${extra}" ]]; then
             while IFS= read -r item; do
               [[ -z "${item}" ]] && continue
               case "${item}" in
+                vendor/migrations) list+=("vendor/migrations") ;;
                 vendor/mutex) list+=("vendor/mutex") ;;
                 vendor/object-storage) list+=("vendor/object-storage") ;;
                 vendor/observability) list+=("vendor/observability") ;;

@@ -37,6 +37,7 @@ const DEFAULT_PRESERVE_LIST = ['apps/cli', 'packages/utils', 'vendor/config'];
  */
 const SERVICE_DEPS = {
 	'apps/web': ['apps/server'],
+	'apps/cms': ['apps/web'],
 };
 
 // ---- helpers ----------------------------------------------------------------

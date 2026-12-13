@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG NODE_VERSION=24.11.1-alpine
+ARG NODE_VERSION=24.22.3-alpine
 
 # =====================================================
 # Base image with Node.js and pnpm setup

@@ -89,7 +89,7 @@ The current application surface is intentionally small:
 - `GET /` returns a plain `OK` response for a basic health probe.
 - `GET /openapi.json` serves the OpenAPI document for the server's HTTP endpoints.
 - `GET|POST /api/auth/*` delegates to the Better Auth handler.
-- `GET /api/auth/open-api/generate-schema` exposes the configured [Better Auth](https://better-auth.com/)
+- `GET /api/auth/open-api/generate-schema` exposes the configured Better Auth
   OpenAPI schema publicly; its standalone Scalar reference is disabled. The
   web documentation renders it at `/docs/apps/server/auth-api-reference`.
 - `POST /api/v1/frontend-errors` accepts browser error reports from the

@@ -35,6 +35,8 @@ Heavily opinionated monorepo template for modern web development, built with [Ne
 
 Select `preserve-docs` to retain the documentation site and its source metadata; this also preserves the web app and its dependencies. Selecting `apps-web` without `preserve-docs` retains the web app without the documentation integration.
 
+Select `apps-cms` to include the optional [Payload CMS](./apps/cms/README.md), web app, and public blog.
+
 The `preserve-extra` input accepts workspaces that do not fit in the checkbox list.
 
 <!--

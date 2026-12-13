@@ -2,6 +2,23 @@ include:
   - ./compose.postgres.yaml
 
 services:
+  cms-migrate:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: cms-migrate
+    networks:
+      - my_app-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  cms:
+    extends:
+      file: ./compose.prod-base.yaml
+      service: cms
+    networks:
+      - my_app-network
+
   migrate:
     extends:
       file: ./compose.prod-base.yaml
@@ -44,3 +61,6 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+volumes:
+  cms_media:

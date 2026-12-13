@@ -25,6 +25,7 @@ scripts/node/rewrite-workspace-deps.mjs
 # scripts/node/restore-nonlocal-scoped-deps.mjs (runs AFTER cleanup, deleted manually in code/src)
 scripts/node/strip-vendor-pkg-metadata.mjs
 scripts/node/configure-template-docs.mjs
+scripts/node/configure-template-cms.mjs
 
 # Template preparation (no longer needed after initialization)
 .github/workflows/prepare-template.yaml
@@ -48,6 +49,7 @@ apps/web/src/app/(api)/og/docs
 apps/web/src/components/mdx
 apps/web/src/components/mdx.tsx
 apps/web/src/lib/source.ts
+apps/web/src/lib/docs-navigation.ts
 apps/web/src/lib/layout.shared.tsx
 apps/web/src/layouts/docs
 apps/web/src/layouts/notebook
@@ -55,6 +57,7 @@ apps/web/scripts/docs-invariants.mjs
 apps/web/scripts/materialize-external-docs.mjs
 apps/web/tests/server-api-reference.test.ts
 apps/web/tests/auth-api-reference.test.ts
+apps/web/tests/docs-navigation.test.ts
 apps/web/source.config.ts
 apps/web/cli.json
 apps/web/public/dependency-graphs

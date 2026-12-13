@@ -28,6 +28,9 @@ deploy/artifacts/uploads/
 deploy/docker/context-report
 deploy/compose/compose.local.yaml
 
+# CMS media files
+apps/cms/media/
+
 # Local/Development files
 TODO.md
 .idea

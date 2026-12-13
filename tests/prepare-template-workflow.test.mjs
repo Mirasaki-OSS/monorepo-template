@@ -68,7 +68,30 @@ function prepareFixture(preserveList, preserveDocs, verify) {
 		for (const file of [
 			...tracked,
 			'scripts/node/configure-template-docs.mjs',
+			'scripts/node/configure-template-cms.mjs',
 			'scripts/bash/template/no-docs-home-layout.txt',
+			'apps/cms/README.md',
+			'apps/cms/src/collections/users.ts',
+			'apps/cms/src/collections/authors.ts',
+			'apps/cms/src/collections/taxonomies.ts',
+			'apps/cms/src/app/(payload)/admin/importMap.js',
+			'apps/cms/src/migrations/index.ts',
+			'apps/cms/src/migrations/20261213_143512_initial.ts',
+			'apps/cms/src/migrations/20261213_143512_initial.json',
+			'apps/cms/src/migrations/20261213_154516_blog_upgrade.ts',
+			'apps/cms/src/migrations/20261213_154516_blog_upgrade.json',
+			'apps/cms/src/payload-types.ts',
+			'apps/web/src/app/(home)/blog/page.tsx',
+			'apps/web/src/app/(home)/blog/[slug]/page.tsx',
+			'apps/web/src/app/(home)/blog/_components.tsx',
+			'apps/web/src/app/(home)/blog/authors/[slug]/page.tsx',
+			'apps/web/src/app/(home)/blog/feed.ts',
+			'apps/web/src/app/(home)/blog/feed.xml/route.ts',
+			'apps/web/src/lib/cms-blog.ts',
+			'apps/web/tests/cms-blog.test.ts',
+			'apps/web/src/lib/docs-navigation.ts',
+			'apps/web/tests/docs-navigation.test.ts',
+			'deploy/docker/cms.Dockerfile',
 			'tests/workspace-packages.test.mjs',
 			'apps/web/tests/server-api-reference.test.ts',
 			'apps/web/tests/auth-api-reference.test.ts',
@@ -228,6 +251,68 @@ describe('prepare-template workflow', () => {
 		assert.match(resolved, /^apps\/server$/m);
 	});
 
+	it('preserves CMS and its blog with or without documentation', () => {
+		assert.match(inputs, /apps-cms:[\s\S]*?default: false/);
+		for (const docs of [false, true]) {
+			prepareFixture('apps/cms', docs, (directory) => {
+				for (const path of [
+					'apps/cms',
+					'apps/web',
+					'apps/server',
+					'apps/web/src/app/(home)/blog',
+					'deploy/docker/cms.Dockerfile',
+				]) {
+					assert.ok(existsSync(join(directory, path)), path);
+				}
+				assert.match(
+					readFileSync(
+						join(directory, 'apps/web/src/app/(home)/layout.tsx'),
+						'utf8'
+					),
+					/\/blog/
+				);
+			});
+		}
+	});
+
+	it('removes CMS integration when web is selected without CMS', () => {
+		for (const docs of [false, true]) {
+			prepareFixture('apps/web', docs, (directory) => {
+				for (const path of [
+					'apps/cms',
+					'apps/web/src/app/(home)/blog',
+					'apps/web/src/lib/cms-blog.ts',
+					'apps/web/tests/cms-blog.test.ts',
+					'deploy/docker/cms.Dockerfile',
+				]) {
+					assert.equal(existsSync(join(directory, path)), false, path);
+				}
+				for (const path of [
+					'apps/web/src/app/(home)/layout.tsx',
+					'.env.example',
+					'turbo.json',
+					'deploy/compose/compose.prod-base.yaml',
+					'deploy/compose/compose.prod-isolated.yaml',
+					'deploy/compose/compose.prod-external.yaml',
+				]) {
+					assert.doesNotMatch(
+						readFileSync(join(directory, path), 'utf8'),
+						/\/blog|CMS_|PAYLOAD_SECRET|cms-migrate|cms_media| {2}cms:/,
+						path
+					);
+				}
+				const manifest = JSON.parse(
+					readFileSync(join(directory, 'apps/web/package.json'), 'utf8')
+				);
+				assert.ok(!manifest.dependencies['@payloadcms/richtext-lexical']);
+				assert.doesNotMatch(
+					readFileSync(join(directory, 'pnpm-workspace.yaml'), 'utf8'),
+					/@payloadcms|^\s+payload:/m
+				);
+			});
+		}
+	});
+
 	it('removes documentation integration when preserving web without docs', () => {
 		prepareFixture('apps/web', false, (directory) => {
 			for (const path of [
@@ -236,6 +321,8 @@ describe('prepare-template workflow', () => {
 				'apps/web/src/app/(api)/api/search',
 				'apps/web/src/layouts/docs',
 				'apps/web/src/layouts/notebook',
+				'apps/web/src/lib/docs-navigation.ts',
+				'apps/web/tests/docs-navigation.test.ts',
 				'apps/web/source.config.ts',
 				'apps/web/scripts/materialize-external-docs.mjs',
 				'apps/web/tests/server-api-reference.test.ts',
@@ -328,6 +415,8 @@ describe('prepare-template workflow', () => {
 				'apps/web/scripts/materialize-external-docs.mjs',
 				'apps/web/tests/server-api-reference.test.ts',
 				'apps/web/tests/auth-api-reference.test.ts',
+				'apps/web/src/lib/docs-navigation.ts',
+				'apps/web/tests/docs-navigation.test.ts',
 				'apps/web/content/docs/apps/server/auth-api-reference.mdx',
 				'apps/web/src/components/mdx/auth-api-reference.tsx',
 				'packages/design-system/docs/meta.json',

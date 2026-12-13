@@ -30,6 +30,7 @@
     "@md-oss/common": "workspace:^",
     "@md-oss/design-system": "workspace:^",
     "@md-oss/object-storage": "workspace:^",
+    "@payloadcms/richtext-lexical": "catalog:",
     "@t3-oss/env-core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@trpc/client": "catalog:",

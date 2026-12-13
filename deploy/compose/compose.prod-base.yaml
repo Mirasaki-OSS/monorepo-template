@@ -19,6 +19,39 @@ x-service-app-common: &service-app-common
 #   image: my_app/migrate:latest
 
 services:
+  cms-migrate:
+    build:
+      <<: *build-common
+      dockerfile: deploy/docker/cms.Dockerfile
+      target: builder
+    env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
+    command: pnpm --filter @md-oss/cms db:migrate
+    restart: "no"
+    profiles:
+      - deploy
+      - migrate
+      - cms
+
+  cms:
+    <<: *service-app-common
+    build:
+      <<: *build-common
+      dockerfile: deploy/docker/cms.Dockerfile
+    env_file: ${RUNTIME_ENV_FILE:-../../.env.production}
+    environment:
+      - CMS_MEDIA_DIR=/app/media
+    volumes:
+      - cms_media:/app/media
+    depends_on:
+      cms-migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${DOCKER_CMS_PORT:-3001}:3001"
+    profiles:
+      - deploy
+      - apps
+      - cms
+
   migrate:
     build:
       <<: *build-common
