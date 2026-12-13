@@ -1,0 +1,13 @@
+{
+	"extends": "@md-oss/config/tsconfig.react.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDirs": ["./src", "./tests"],
+		"paths": {
+			"@md-oss/admin-ui/*": ["./src/*"]
+		},
+		"types": ["node", "react", "react-dom"]
+	},
+	"include": ["src", "tests"],
+	"exclude": ["node_modules", "dist"]
+}

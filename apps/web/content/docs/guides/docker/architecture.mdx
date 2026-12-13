@@ -23,12 +23,16 @@ import { File, Folder, Files } from 'fumadocs-ui/components/files';
 
 This means Dockerfiles **never need updating** when workspace dependencies change.
 
+Production and staging share their app definitions in `compose.prod-base.yaml`. Set `DEPLOYMENT=isolated` (the default) to use the included PostgreSQL service and private Compose network, or `DEPLOYMENT=external` to connect app containers to the pre-existing `global_services` network and an externally managed database. The Makefile selects the matching Compose file; development always uses `compose.dev.yaml`.
+
 ### File Structure
 
 <Files>
   <Folder name="deploy - Deployment orchestration" defaultOpen>
     <Folder name="compose - Compose files" defaultOpen>
-      <File name="compose.prod.yaml: Production services" />
+      <File name="compose.prod-base.yaml: Production services base/shared definitions" />
+      <File name="compose.prod-external.yaml: Production services using external networks and database" />
+      <File name="compose.prod-isolated.yaml: Production services using isolated network and database" />
       <File name="compose.dev.yaml: Development + debug profiles" />
       <File name="compose.postgres.yaml: Shared postgres service + network" />
     </Folder>

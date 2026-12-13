@@ -15,13 +15,13 @@ Shared TypeScript configuration. Provides consistent compiler settings across al
 
 ```json
 {
-  "extends": "@md-oss/config/tsconfig.base.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src"
-  },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist"]
+	"extends": "@md-oss/config/tsconfig.base.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "./src"
+	},
+	"include": ["src"],
+	"exclude": ["node_modules", "dist"]
 }
 ```
 
@@ -29,13 +29,13 @@ Shared TypeScript configuration. Provides consistent compiler settings across al
 
 ```json
 {
-  "extends": "@md-oss/config/tsconfig.isomorphic.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src"
-  },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist"]
+	"extends": "@md-oss/config/tsconfig.isomorphic.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "./src"
+	},
+	"include": ["src"],
+	"exclude": ["node_modules", "dist"]
 }
 ```
 
@@ -43,13 +43,13 @@ Shared TypeScript configuration. Provides consistent compiler settings across al
 
 ```json
 {
-  "extends": "@md-oss/config/tsconfig.node.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src"
-  },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist"]
+	"extends": "@md-oss/config/tsconfig.node.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "./src"
+	},
+	"include": ["src"],
+	"exclude": ["node_modules", "dist"]
 }
 ```
 
@@ -57,10 +57,10 @@ Shared TypeScript configuration. Provides consistent compiler settings across al
 
 ```json
 {
-  "extends": "@md-oss/config/tsconfig.react.json",
-  "compilerOptions": {
-    "outDir": "./dist"
-  }
+	"extends": "@md-oss/config/tsconfig.react.json",
+	"compilerOptions": {
+		"outDir": "./dist"
+	}
 }
 ```
 

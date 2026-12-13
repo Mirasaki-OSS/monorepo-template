@@ -18,11 +18,7 @@ pnpm add @md-oss/discord discord.js
 ## Quick Start
 
 ```ts
-import {
-	Client,
-	defineComponent,
-	defineListener,
-} from '@md-oss/discord';
+import { Client, defineComponent, defineListener } from '@md-oss/discord';
 import { SlashCommandBuilder } from 'discord.js';
 
 const ping = defineComponent({

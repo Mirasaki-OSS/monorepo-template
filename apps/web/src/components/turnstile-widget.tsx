@@ -1,5 +1,5 @@
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
-import type { CaptchaRenderProps } from '@md-oss/design-system/components/auth/auth-provider';
+import type { CaptchaRenderProps } from '@md-oss/auth-ui/components/auth/auth-provider';
 import { useEffect, useRef } from 'react';
 import { clientEnv } from '@/lib/client/env';
 

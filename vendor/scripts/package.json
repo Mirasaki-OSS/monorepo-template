@@ -87,6 +87,7 @@
 	},
 	"devDependencies": {
 		"@md-oss/config": "workspace:^",
+		"@typescript/typescript6": "catalog:",
 		"pkgroll": "catalog:",
 		"tsx": "catalog:",
 		"typescript": "catalog:"

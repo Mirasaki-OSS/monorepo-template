@@ -25,7 +25,7 @@
 	"exports": {
 		"./env": "./src/env.ts",
 		"./google": "./src/google.ts",
-		"./provider": "./src/provider.ts",
+		"./provider": "./src/provider.tsx",
 		"./vercel": "./src/vercel.ts"
 	},
 	"publishConfig": {

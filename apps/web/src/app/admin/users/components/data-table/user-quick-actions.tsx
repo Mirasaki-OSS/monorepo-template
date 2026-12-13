@@ -1,86 +1,37 @@
+import type { Table } from '@md-oss/admin-ui/types/data-table';
+import type { UserView } from '@md-oss/api/types';
 import { Button } from '@md-oss/design-system/components/ui/button';
-import { parseAsJson, useQueryState } from 'nuqs';
-import React from 'react';
-import { validateAdvancedFilters } from '@/app/admin/components/data-table';
 
-export function QuickAdvancedUserFilters({
+type QuickFilterId = 'status' | 'authMethods' | 'roles' | 'permissions';
+
+export function QuickUserFilters({
+  table,
   authMethodOptions,
   roleOptions,
   permissionOptions,
 }: {
+  table: Table<UserView>;
   authMethodOptions: Array<{ label: string; value: string }>;
   roleOptions: Array<{ label: string; value: string }>;
   permissionOptions: Array<{ label: string; value: string }>;
 }) {
-  const [filters, setFilters] = useQueryState(
-    'filters',
-    parseAsJson(validateAdvancedFilters).withDefault([])
-  );
-
-  const setMultiSelectQuickFilter = React.useCallback(
-    (
-      id: 'status' | 'authMethods' | 'roles' | 'permissions',
-      value: string,
-      variant: 'multiSelect'
-    ) => {
-      void setFilters((prev) => {
-        const existing = prev.find((filter) => filter.id === id);
-
-        if (!existing) {
-          return [
-            ...prev,
-            {
-              id,
-              value: [value],
-              variant,
-              operator: 'inArray',
-              filterId: `quick-${id}`,
-            },
-          ];
-        }
-
-        const currentValues = Array.isArray(existing.value)
-          ? existing.value
-          : [existing.value];
-
-        const hasValue = currentValues.includes(value);
-        const nextValues = hasValue
-          ? currentValues.filter((item) => item !== value)
-          : [...currentValues, value];
-
-        if (nextValues.length === 0) {
-          return prev.filter((filter) => filter.id !== id);
-        }
-
-        return prev.map((filter) =>
-          filter.id === id
-            ? {
-                ...filter,
-                value: nextValues,
-                variant,
-                operator: 'inArray',
-              }
-            : filter
-        );
-      });
-    },
-    [setFilters]
-  );
-
-  const hasMultiSelectFilterValue = React.useCallback(
-    (id: 'status' | 'authMethods' | 'roles' | 'permissions', value: string) => {
-      const existing = filters.find((filter) => filter.id === id);
-      if (!existing) {
-        return false;
-      }
-
-      const values = Array.isArray(existing.value)
-        ? existing.value
-        : [existing.value];
-      return values.includes(value);
-    },
-    [filters]
-  );
+  const isDisabled = (id: QuickFilterId) =>
+    table.options.meta?.disabledFilterColumnIds?.includes(id) ?? false;
+  const hasMultiSelectFilterValue = (id: QuickFilterId, value: string) => {
+    const current = table.getColumn(id)?.getFilterValue();
+    return Array.isArray(current) && current.includes(value);
+  };
+  const setMultiSelectQuickFilter = (id: QuickFilterId, value: string) => {
+    const column = table.getColumn(id);
+    if (!column) throw new Error(`Missing quick filter column: ${id}`);
+    column.setFilterValue((current: unknown) => {
+      const values = Array.isArray(current) ? current : [];
+      const next = values.includes(value)
+        ? values.filter((item) => item !== value)
+        : [...values, value];
+      return next.length > 0 ? next : undefined;
+    });
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -96,9 +47,14 @@ export function QuickAdvancedUserFilters({
             size="sm"
             variant={active ? 'default' : 'outline'}
             className="h-7"
-            onClick={() =>
-              setMultiSelectQuickFilter('status', item.value, 'multiSelect')
+            disabled={isDisabled('status')}
+            aria-disabled={isDisabled('status')}
+            title={
+              isDisabled('status')
+                ? 'Edit this column in the filter list'
+                : undefined
             }
+            onClick={() => setMultiSelectQuickFilter('status', item.value)}
           >
             {item.label}
           </Button>
@@ -112,13 +68,14 @@ export function QuickAdvancedUserFilters({
             size="sm"
             variant={active ? 'default' : 'outline'}
             className="h-7"
-            onClick={() =>
-              setMultiSelectQuickFilter(
-                'authMethods',
-                item.value,
-                'multiSelect'
-              )
+            disabled={isDisabled('authMethods')}
+            aria-disabled={isDisabled('authMethods')}
+            title={
+              isDisabled('authMethods')
+                ? 'Edit this column in the filter list'
+                : undefined
             }
+            onClick={() => setMultiSelectQuickFilter('authMethods', item.value)}
           >
             {item.label}
           </Button>
@@ -132,9 +89,14 @@ export function QuickAdvancedUserFilters({
             size="sm"
             variant={active ? 'default' : 'outline'}
             className="h-7"
-            onClick={() =>
-              setMultiSelectQuickFilter('roles', item.value, 'multiSelect')
+            disabled={isDisabled('roles')}
+            aria-disabled={isDisabled('roles')}
+            title={
+              isDisabled('roles')
+                ? 'Edit this column in the filter list'
+                : undefined
             }
+            onClick={() => setMultiSelectQuickFilter('roles', item.value)}
           >
             {item.label}
           </Button>
@@ -148,13 +110,14 @@ export function QuickAdvancedUserFilters({
             size="sm"
             variant={active ? 'default' : 'outline'}
             className="h-7"
-            onClick={() =>
-              setMultiSelectQuickFilter(
-                'permissions',
-                item.value,
-                'multiSelect'
-              )
+            disabled={isDisabled('permissions')}
+            aria-disabled={isDisabled('permissions')}
+            title={
+              isDisabled('permissions')
+                ? 'Edit this column in the filter list'
+                : undefined
             }
+            onClick={() => setMultiSelectQuickFilter('permissions', item.value)}
           >
             {item.label}
           </Button>

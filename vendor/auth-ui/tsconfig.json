@@ -1,0 +1,13 @@
+{
+	"extends": "@md-oss/config/tsconfig.react.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "./src",
+		"paths": {
+			"@md-oss/auth-ui/*": ["./src/*"]
+		},
+		"types": ["node", "react", "react-dom"]
+	},
+	"include": ["src"],
+	"exclude": ["node_modules", "dist"]
+}

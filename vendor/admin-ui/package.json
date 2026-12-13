@@ -1,0 +1,275 @@
+{
+	"name": "@md-oss/admin-ui",
+	"version": "0.0.0",
+	"private": false,
+	"repository": {
+		"type": "git",
+		"url": "git+ssh://git@github.com/Mirasaki-OSS/monorepo-template.git",
+		"directory": "vendor/admin-ui"
+	},
+	"homepage": "https://github.com/Mirasaki-OSS/monorepo-template/tree/main/vendor/admin-ui#readme",
+	"author": {
+		"email": "contact@mirasaki.dev",
+		"name": "Mirasaki Development",
+		"url": "https://mirasaki.dev"
+	},
+	"type": "module",
+	"sideEffects": false,
+	"description": "Reusable administration UI and data table utilities",
+	"license": "ISC",
+	"files": [
+		"dist/**/*",
+		"src/**/*",
+		"README.md",
+		"LICENSE"
+	],
+	"exports": {
+		"./components/data-table/data-table-advanced-toolbar": "./src/components/data-table/data-table-advanced-toolbar.tsx",
+		"./components/data-table/data-table-column-header": "./src/components/data-table/data-table-column-header.tsx",
+		"./components/data-table/data-table-date-filter": "./src/components/data-table/data-table-date-filter.tsx",
+		"./components/data-table/data-table-faceted-filter": "./src/components/data-table/data-table-faceted-filter.tsx",
+		"./components/data-table/data-table-filter-list": "./src/components/data-table/data-table-filter-list.tsx",
+		"./components/data-table/data-table-filter-menu": "./src/components/data-table/data-table-filter-menu.tsx",
+		"./components/data-table/data-table-pagination": "./src/components/data-table/data-table-pagination.tsx",
+		"./components/data-table/data-table-range-filter": "./src/components/data-table/data-table-range-filter.tsx",
+		"./components/data-table/data-table-skeleton": "./src/components/data-table/data-table-skeleton.tsx",
+		"./components/data-table/data-table-slider-filter": "./src/components/data-table/data-table-slider-filter.tsx",
+		"./components/data-table/data-table-sort-list": "./src/components/data-table/data-table-sort-list.tsx",
+		"./components/data-table/data-table-toolbar": "./src/components/data-table/data-table-toolbar.tsx",
+		"./components/data-table/data-table-view-options": "./src/components/data-table/data-table-view-options.tsx",
+		"./components/data-table/data-table": "./src/components/data-table/data-table.tsx",
+		"./config/data-table": "./src/config/data-table.ts",
+		"./hooks/use-data-table": "./src/hooks/use-data-table.ts",
+		"./lib/data-table": "./src/lib/data-table.ts",
+		"./lib/parsers": "./src/lib/parsers.ts",
+		"./types/data-table": "./src/types/data-table.ts",
+		"./styles.css": "./src/styles.css"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/",
+		"exports": {
+			"./components/data-table/data-table-advanced-toolbar": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-advanced-toolbar.d.cts",
+					"default": "./dist/components/data-table/data-table-advanced-toolbar.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-advanced-toolbar.d.mts",
+					"default": "./dist/components/data-table/data-table-advanced-toolbar.mjs"
+				}
+			},
+			"./components/data-table/data-table-column-header": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-column-header.d.cts",
+					"default": "./dist/components/data-table/data-table-column-header.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-column-header.d.mts",
+					"default": "./dist/components/data-table/data-table-column-header.mjs"
+				}
+			},
+			"./components/data-table/data-table-date-filter": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-date-filter.d.cts",
+					"default": "./dist/components/data-table/data-table-date-filter.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-date-filter.d.mts",
+					"default": "./dist/components/data-table/data-table-date-filter.mjs"
+				}
+			},
+			"./components/data-table/data-table-faceted-filter": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-faceted-filter.d.cts",
+					"default": "./dist/components/data-table/data-table-faceted-filter.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-faceted-filter.d.mts",
+					"default": "./dist/components/data-table/data-table-faceted-filter.mjs"
+				}
+			},
+			"./components/data-table/data-table-filter-list": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-filter-list.d.cts",
+					"default": "./dist/components/data-table/data-table-filter-list.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-filter-list.d.mts",
+					"default": "./dist/components/data-table/data-table-filter-list.mjs"
+				}
+			},
+			"./components/data-table/data-table-filter-menu": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-filter-menu.d.cts",
+					"default": "./dist/components/data-table/data-table-filter-menu.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-filter-menu.d.mts",
+					"default": "./dist/components/data-table/data-table-filter-menu.mjs"
+				}
+			},
+			"./components/data-table/data-table-pagination": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-pagination.d.cts",
+					"default": "./dist/components/data-table/data-table-pagination.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-pagination.d.mts",
+					"default": "./dist/components/data-table/data-table-pagination.mjs"
+				}
+			},
+			"./components/data-table/data-table-range-filter": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-range-filter.d.cts",
+					"default": "./dist/components/data-table/data-table-range-filter.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-range-filter.d.mts",
+					"default": "./dist/components/data-table/data-table-range-filter.mjs"
+				}
+			},
+			"./components/data-table/data-table-skeleton": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-skeleton.d.cts",
+					"default": "./dist/components/data-table/data-table-skeleton.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-skeleton.d.mts",
+					"default": "./dist/components/data-table/data-table-skeleton.mjs"
+				}
+			},
+			"./components/data-table/data-table-slider-filter": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-slider-filter.d.cts",
+					"default": "./dist/components/data-table/data-table-slider-filter.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-slider-filter.d.mts",
+					"default": "./dist/components/data-table/data-table-slider-filter.mjs"
+				}
+			},
+			"./components/data-table/data-table-sort-list": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-sort-list.d.cts",
+					"default": "./dist/components/data-table/data-table-sort-list.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-sort-list.d.mts",
+					"default": "./dist/components/data-table/data-table-sort-list.mjs"
+				}
+			},
+			"./components/data-table/data-table-toolbar": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-toolbar.d.cts",
+					"default": "./dist/components/data-table/data-table-toolbar.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-toolbar.d.mts",
+					"default": "./dist/components/data-table/data-table-toolbar.mjs"
+				}
+			},
+			"./components/data-table/data-table-view-options": {
+				"require": {
+					"types": "./dist/components/data-table/data-table-view-options.d.cts",
+					"default": "./dist/components/data-table/data-table-view-options.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table-view-options.d.mts",
+					"default": "./dist/components/data-table/data-table-view-options.mjs"
+				}
+			},
+			"./components/data-table/data-table": {
+				"require": {
+					"types": "./dist/components/data-table/data-table.d.cts",
+					"default": "./dist/components/data-table/data-table.cjs"
+				},
+				"import": {
+					"types": "./dist/components/data-table/data-table.d.mts",
+					"default": "./dist/components/data-table/data-table.mjs"
+				}
+			},
+			"./config/data-table": {
+				"require": {
+					"types": "./dist/config/data-table.d.cts",
+					"default": "./dist/config/data-table.cjs"
+				},
+				"import": {
+					"types": "./dist/config/data-table.d.mts",
+					"default": "./dist/config/data-table.mjs"
+				}
+			},
+			"./hooks/use-data-table": {
+				"require": {
+					"types": "./dist/hooks/use-data-table.d.cts",
+					"default": "./dist/hooks/use-data-table.cjs"
+				},
+				"import": {
+					"types": "./dist/hooks/use-data-table.d.mts",
+					"default": "./dist/hooks/use-data-table.mjs"
+				}
+			},
+			"./lib/data-table": {
+				"require": {
+					"types": "./dist/lib/data-table.d.cts",
+					"default": "./dist/lib/data-table.cjs"
+				},
+				"import": {
+					"types": "./dist/lib/data-table.d.mts",
+					"default": "./dist/lib/data-table.mjs"
+				}
+			},
+			"./lib/parsers": {
+				"require": {
+					"types": "./dist/lib/parsers.d.cts",
+					"default": "./dist/lib/parsers.cjs"
+				},
+				"import": {
+					"types": "./dist/lib/parsers.d.mts",
+					"default": "./dist/lib/parsers.mjs"
+				}
+			},
+			"./types/data-table": {
+				"require": {
+					"types": "./dist/types/data-table.d.cts",
+					"default": "./dist/types/data-table.cjs"
+				},
+				"import": {
+					"types": "./dist/types/data-table.d.mts",
+					"default": "./dist/types/data-table.mjs"
+				}
+			},
+			"./styles.css": "./src/styles.css"
+		}
+	},
+	"scripts": {
+		"build": "pnpm exec md-oss-sync-package-exports && pnpm exec md-oss-apply-package-publish-config && pkgroll --minify --clean-dist --sourcemap --define.process.env.NODE_ENV='\"production\"' --define.DEBUG=false && pnpm exec md-oss-add-module-directives --from-package-exports --extensions=mjs,cjs",
+		"clean": "git clean -xdf .turbo dist node_modules tsconfig.tsbuildinfo",
+		"typecheck": "tsc --noEmit",
+		"test": "tsx --test tests/*.test.ts"
+	},
+	"dependencies": {
+		"@md-oss/common": "workspace:^",
+		"@md-oss/design-system": "workspace:^",
+		"@tanstack/react-table": "catalog:",
+		"lucide-react": "catalog:",
+		"nuqs": "catalog:",
+		"react-day-picker": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@md-oss/config": "workspace:^",
+		"@md-oss/scripts": "workspace:^",
+		"@types/node": "catalog:",
+		"pkgroll": "catalog:",
+		"tsx": "catalog:",
+		"typescript": "catalog:"
+	},
+	"peerDependencies": {
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "catalog:"
+	}
+}

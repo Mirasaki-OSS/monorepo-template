@@ -1,8 +1,9 @@
-import { getRedisClient, initializeRedis } from '@md-oss/cache';
+import { getRedisClient } from '@md-oss/cache';
 import { TimeMagic } from '@md-oss/common/constants/time';
 import { statusCodes } from '@md-oss/common/http/status-codes';
 import type { Context, MiddlewareHandler } from 'hono';
 import { parsedEnv } from '../env';
+import { ensureRedisInitialized } from './redis';
 
 const isAuthPolicyEnabled = false; // Note: Better-auth implements its own rate-limiting.
 
@@ -21,38 +22,6 @@ type RateLimitResult = {
 };
 
 const localStore = new Map<string, { count: number; resetAt: number }>();
-let redisInitPromise: Promise<void> | null = null;
-
-const ensureRedisInitialized = async (): Promise<boolean> => {
-	if (!redisInitPromise) {
-		redisInitPromise = initializeRedis().catch(() => undefined);
-	}
-
-	await redisInitPromise;
-
-	try {
-		getRedisClient();
-		return true;
-	} catch {
-		return false;
-	}
-};
-
-const getClientIp = (context: Context): string => {
-	const headers = context.req.raw.headers;
-	const forwardedFor = headers.get('x-forwarded-for');
-	if (forwardedFor) {
-		return forwardedFor.split(',')[0]?.trim() || 'unknown';
-	}
-
-	return (
-		headers.get('cf_clearance') ||
-		headers.get('cf-connecting-ip') ||
-		headers.get('x-real-ip') ||
-		context.req.header('x-forwarded-for') ||
-		'unknown'
-	);
-};
 
 const sanitizePathForKey = (path: string): string => {
 	return path
@@ -184,7 +153,10 @@ export const dynamicRateLimitMiddleware: MiddlewareHandler = async (
 		return;
 	}
 
-	const ip = getClientIp(context);
+	const ip = context.get('clientIp');
+	if (!ip) {
+		return context.json({ error: 'Unable to determine client address' }, 503);
+	}
 	const key = [
 		'rate-limit:v1',
 		policy.keyPrefix,

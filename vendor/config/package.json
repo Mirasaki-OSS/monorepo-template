@@ -2,10 +2,6 @@
 	"name": "@md-oss/config",
 	"version": "0.10.0",
 	"private": false,
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
-	},
 	"repository": {
 		"type": "git",
 		"url": "git+ssh://git@github.com/Mirasaki-OSS/monorepo-template.git",
@@ -34,6 +30,10 @@
 		"./tsconfig.isomorphic.json": "./tsconfig.isomorphic.json",
 		"./tsconfig.node.json": "./tsconfig.node.json",
 		"./tsconfig.react.json": "./tsconfig.react.json"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
 	},
 	"scripts": {
 		"clean": "git clean -xdf .turbo dist node_modules tsconfig.tsbuildinfo"

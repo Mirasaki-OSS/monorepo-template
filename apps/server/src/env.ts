@@ -10,6 +10,7 @@ export const parsedEnv = createEnv({
 	server: {
 		SERVER_PORT: z.number().min(1).max(65535).default(4000),
 		CORS_ORIGIN: z.url(),
+		TRUSTED_PROXIES: z.string().default(''),
 		RATE_LIMIT_ENABLED: z.boolean().default(true),
 		RATE_LIMIT_GLOBAL_MAX: z.number().int().positive().default(240),
 		RATE_LIMIT_GLOBAL_WINDOW_SECONDS: z.number().int().positive().default(60),

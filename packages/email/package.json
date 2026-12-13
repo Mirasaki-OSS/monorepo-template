@@ -53,8 +53,8 @@
 		"typescript": "catalog:"
 	},
 	"dependencies": {
-		"@md-oss/design-system": "workspace:^",
-		"@react-email/components": "catalog:",
+		"@md-oss/auth-ui": "workspace:^",
+		"react-email": "catalog:",
 		"@t3-oss/env-core": "catalog:",
 		"resend": "catalog:",
 		"zod": "catalog:"

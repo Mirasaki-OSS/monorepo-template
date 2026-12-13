@@ -2,5 +2,6 @@
   "title": "@md-oss/server",
   "icon": "Server",
   "defaultOpen": false,
-  "root": false
+  "root": false,
+  "pages": ["api-reference", "auth-api-reference", "cloudflare-proxies"]
 }

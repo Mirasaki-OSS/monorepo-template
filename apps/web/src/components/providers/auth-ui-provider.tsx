@@ -2,20 +2,21 @@ import { activeSocialProviders } from '@md-oss/api/auth/providers';
 import {
   AuthProvider,
   captchaPlugin,
-} from '@md-oss/design-system/components/auth/auth-provider';
-import type { SettingsLocalization } from '@md-oss/design-system/components/auth/localization';
-import { apiKeyPlugin } from '@md-oss/design-system/lib/auth/api-key-plugin';
-import { clearUserSessionsPlugin } from '@md-oss/design-system/lib/auth/clear-user-sessions-plugin';
-import { deleteUserPlugin } from '@md-oss/design-system/lib/auth/delete-user-plugin';
-import { magicLinkPlugin } from '@md-oss/design-system/lib/auth/magic-link-plugin';
-import { passkeyPlugin } from '@md-oss/design-system/lib/auth/passkey-plugin';
-import { themePlugin } from '@md-oss/design-system/lib/auth/theme-plugin';
-import { usernamePlugin } from '@md-oss/design-system/lib/auth/username-plugin';
+} from '@md-oss/auth-ui/components/auth/auth-provider';
+import type { SettingsLocalization } from '@md-oss/auth-ui/components/auth/localization';
+import { apiKeyPlugin } from '@md-oss/auth-ui/lib/auth/api-key-plugin';
+import { clearUserSessionsPlugin } from '@md-oss/auth-ui/lib/auth/clear-user-sessions-plugin';
+import { deleteUserPlugin } from '@md-oss/auth-ui/lib/auth/delete-user-plugin';
+import { magicLinkPlugin } from '@md-oss/auth-ui/lib/auth/magic-link-plugin';
+import { passkeyPlugin } from '@md-oss/auth-ui/lib/auth/passkey-plugin';
+import { themePlugin } from '@md-oss/auth-ui/lib/auth/theme-plugin';
+import { usernamePlugin } from '@md-oss/auth-ui/lib/auth/username-plugin';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { authClient } from '@/lib/client/auth';
 import { clientEnv } from '@/lib/client/env';
+import { avatarStorage } from '@/lib/client/object-storage';
 import { customExtendedViewPaths } from '@/lib/view-paths';
 import { TurnstileWidget } from '../turnstile-widget';
 
@@ -76,9 +77,8 @@ export function AuthUIProvider({ children, queryClient }: AuthUIProviderProps) {
         enabled: true,
         extension: 'webp',
         size: 256,
-        // [DEV] Internal Avatar Endpoints
-        // upload(file) {},
-        // delete(url) {},
+        upload: avatarStorage.upload,
+        delete: avatarStorage.delete,
         // resize(file, size, extension) {},
       }}
       additionalFields={[

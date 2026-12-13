@@ -3,6 +3,7 @@
 Type-safe API contracts and helpers for building clients and route handlers around shared `@md-oss/common` errors and Zod-validated inputs/outputs.
 
 ## Features
+
 - Route registries with Zod schemas for params, query, body, and optional response validation
 - Typed API client factory (`createApiClient`) that strips unsafe headers and returns full HTTP response metadata (`statusCode`, `headers`, raw `Response`, etc.)
 - Generic controller/route handler builders (`createGenericController`, `createGenericRouteHandler`) with pluggable auth/context/permission strategies
@@ -104,7 +105,7 @@ const routes = {
 				responses: {
 					200: z.object({ id: z.string(), email: z.email() }),
 					304: z.null(),
-					default: apiErrorResponseSchema // <- Used if status code not included in mapping
+					default: apiErrorResponseSchema, // <- Used if status code not included in mapping
 				},
 				permissions: null,
 			},
@@ -144,12 +145,10 @@ const contextStrategy = {
 	},
 };
 
-const getUser = createGenericController(
-	routes,
-	'/users/:id',
-	'GET',
-	{ authStrategy, contextStrategy }
-)((context, respond) => {
+const getUser = createGenericController(routes, '/users/:id', 'GET', {
+	authStrategy,
+	contextStrategy,
+})((context, respond) => {
 	respond({
 		path: '/users/:id',
 		method: 'GET',
