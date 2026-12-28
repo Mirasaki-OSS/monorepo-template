@@ -30,6 +30,7 @@ log_info "Input: ${PRESERVE_LIST:-(empty — using defaults)}"
 declare -a resolve_args=("--project-root=$PROJECT_ROOT")
 [[ -n "$PRESERVE_LIST" ]] && resolve_args+=("--preserve-list=$PRESERVE_LIST")
 [[ "${PRESERVE_DOCS:-false}" == "true" ]] && resolve_args+=("--preserve-docs")
+[[ "${INCLUDE_VENDOR_DEPS:-false}" == "true" ]] && resolve_args+=("--include-vendor-deps")
 
 while IFS= read -r workspace; do
   [[ -z "$workspace" ]] && continue

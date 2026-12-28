@@ -58,7 +58,12 @@ function preserveList(selected, extra = '') {
 	}
 }
 
-function prepareFixture(preserveList, preserveDocs, verify) {
+function prepareFixture(
+	preserveList,
+	preserveDocs,
+	verify,
+	includeVendorDeps = false
+) {
 	const directory = mkdtempSync(join(tmpdir(), 'prepare-template-repo-'));
 	try {
 		const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root })
@@ -130,6 +135,7 @@ function prepareFixture(preserveList, preserveDocs, verify) {
 				REPO_NAME: 'project',
 				PRESERVE_LIST: preserveList,
 				PRESERVE_DOCS: String(preserveDocs),
+				INCLUDE_VENDOR_DEPS: String(includeVendorDeps),
 			},
 			stdio: 'pipe',
 		});
@@ -231,6 +237,14 @@ describe('prepare-template workflow', () => {
 		assert.equal(
 			preserveList(['apps-cli'], 'vendor/security;ignored'),
 			'apps/cli'
+		);
+	});
+
+	it('exposes an opt-in for automatic vendor dependencies', () => {
+		assert.match(inputs, /include-vendor-deps:[\s\S]*?default: false/);
+		assert.match(
+			workflow,
+			/INCLUDE_VENDOR_DEPS: \$\{\{ inputs\.include-vendor-deps \}\}/
 		);
 	});
 
@@ -411,7 +425,6 @@ describe('prepare-template workflow', () => {
 				'apps/web/src/app/docs/[[...slug]]/page.tsx',
 				'apps/web/src/app/(api)/api/search/route.ts',
 				'apps/web/content/docs/guides/getting-started.mdx',
-				'apps/web/content/docs/packages/design-system/index.mdx',
 				'apps/web/scripts/materialize-external-docs.mjs',
 				'apps/web/tests/server-api-reference.test.ts',
 				'apps/web/tests/auth-api-reference.test.ts',
@@ -419,7 +432,6 @@ describe('prepare-template workflow', () => {
 				'apps/web/tests/docs-navigation.test.ts',
 				'apps/web/content/docs/apps/server/auth-api-reference.mdx',
 				'apps/web/src/components/mdx/auth-api-reference.tsx',
-				'packages/design-system/docs/meta.json',
 				'docs/index-frontmatter.yaml',
 			]) {
 				assert.ok(existsSync(join(directory, path)), path);
@@ -452,13 +464,33 @@ describe('prepare-template workflow', () => {
 		});
 	});
 
-	it('preserves both UI packages and their dependencies with the web app', () => {
+	it('preserves local package dependencies and only selected vendor packages by default', () => {
+		const resolved = execFileSync(
+			process.execPath,
+			[
+				'scripts/node/resolve-preserve-list.mjs',
+				'--project-root=.',
+				'--preserve-list=apps/server,vendor/config',
+			],
+			{ cwd: root, encoding: 'utf8' }
+		)
+			.trim()
+			.split('\n');
+		assert.ok(resolved.includes('packages/api'));
+		assert.deepEqual(
+			resolved.filter((path) => path.startsWith('vendor/')),
+			['vendor/config']
+		);
+	});
+
+	it('preserves both UI packages and their dependencies when opted in', () => {
 		const resolved = execFileSync(
 			process.execPath,
 			[
 				'scripts/node/resolve-preserve-list.mjs',
 				'--project-root=.',
 				'--preserve-list=apps/web',
+				'--include-vendor-deps',
 			],
 			{ cwd: root, encoding: 'utf8' }
 		)
@@ -472,5 +504,63 @@ describe('prepare-template workflow', () => {
 		]) {
 			assert.ok(resolved.includes(workspace), `${workspace} was not preserved`);
 		}
+	});
+
+	it('uses published vendor dependencies by default and local ones when opted in', () => {
+		for (const includeVendorDeps of [false, true]) {
+			prepareFixture(
+				'apps/server',
+				false,
+				(directory) => {
+					assert.ok(existsSync(join(directory, 'packages/api')));
+					assert.equal(
+						existsSync(join(directory, 'packages/cache')),
+						includeVendorDeps
+					);
+					const server = JSON.parse(
+						readFileSync(join(directory, 'apps/server/package.json'), 'utf8')
+					);
+					if (includeVendorDeps) {
+						assert.equal(server.dependencies['@example/cache'], 'workspace:^');
+					} else {
+						assert.equal(server.dependencies['@md-oss/cache'], '^0.10.0');
+						assert.match(
+							readFileSync(
+								join(directory, 'apps/server/src/lib/redis.ts'),
+								'utf8'
+							),
+							/@md-oss\/cache/
+						);
+						assert.match(
+							readFileSync(
+								join(directory, 'apps/server/tsconfig.json'),
+								'utf8'
+							),
+							/@md-oss\/config/
+						);
+						const api = JSON.parse(
+							readFileSync(join(directory, 'packages/api/package.json'), 'utf8')
+						);
+						assert.match(api.scripts.build, /md-oss-sync-package-exports/);
+					}
+				},
+				includeVendorDeps
+			);
+		}
+	});
+
+	it('keeps individually selected vendor packages local without their vendor dependencies', () => {
+		prepareFixture('apps/web,vendor/admin-ui', false, (directory) => {
+			assert.ok(existsSync(join(directory, 'packages/admin-ui')));
+			assert.equal(
+				existsSync(join(directory, 'packages/design-system')),
+				false
+			);
+			const web = JSON.parse(
+				readFileSync(join(directory, 'apps/web/package.json'), 'utf8')
+			);
+			assert.equal(web.dependencies['@example/admin-ui'], 'workspace:^');
+			assert.match(web.dependencies['@md-oss/design-system'], /^\^/);
+		});
 	});
 });

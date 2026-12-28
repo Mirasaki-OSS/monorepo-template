@@ -21,6 +21,10 @@ on:
         description: "Preserve web documentation (also preserves apps/web and its dependencies)"
         type: boolean
         default: false
+      include-vendor-deps:
+        description: "Automatically include vendor dependencies locally"
+        type: boolean
+        default: false
       apps-cli:
         description: "apps/cli (@md-oss/cli — CLI application)"
         type: boolean
@@ -101,12 +105,8 @@ on:
         description: "vendor/discord (@md-oss/discord — Type-safe Discord.js toolkit with component and event registries)"
         type: boolean
         default: false
-      vendor-http-client:
-        description: "vendor/http-client (@md-oss/http-client — Fetch-based HTTP client with retries, timeouts, and typed results)"
-        type: boolean
-        default: false
       preserve-extra:
-        description: "Additional workspaces to preserve (comma/space/newline separated): vendor/migrations, vendor/mutex, vendor/object-storage, vendor/observability, vendor/scripts, vendor/security, vendor/serdes"
+        description: "Additional workspaces to preserve (comma/space/newline separated): vendor/http-client, vendor/migrations, vendor/mutex, vendor/object-storage, vendor/observability, vendor/scripts, vendor/security, vendor/serdes"
         type: string
         required: false
         default: ""
@@ -190,12 +190,12 @@ jobs:
           [[ "${{ inputs.vendor-database }}" == "true" ]] && list+=(vendor/database)
           [[ "${{ inputs.vendor-design-system }}" == "true" ]] && list+=(vendor/design-system)
           [[ "${{ inputs.vendor-discord }}" == "true" ]] && list+=(vendor/discord)
-          [[ "${{ inputs.vendor-http-client }}" == "true" ]] && list+=(vendor/http-client)
           extra="$EXTRA_WORKSPACES"
           if [[ -n "${extra}" ]]; then
             while IFS= read -r item; do
               [[ -z "${item}" ]] && continue
               case "${item}" in
+                vendor/http-client) list+=("vendor/http-client") ;;
                 vendor/migrations) list+=("vendor/migrations") ;;
                 vendor/mutex) list+=("vendor/mutex") ;;
                 vendor/object-storage) list+=("vendor/object-storage") ;;
@@ -221,6 +221,7 @@ jobs:
           REPO_NAME: ${{ inputs['new-name'] != '' && inputs['new-name'] || github.event.repository.name }}
           PRESERVE_LIST: ${{ steps.preserve.outputs.list }}
           PRESERVE_DOCS: ${{ inputs.preserve-docs }}
+          INCLUDE_VENDOR_DEPS: ${{ inputs.include-vendor-deps }}
 
       - name: Verify preparation
         run: |

@@ -16,6 +16,8 @@ Open `Actions` -> `Prepare Template` -> `Run workflow`, then choose the apps, pa
 
 Select `preserve-docs` to keep the documentation site; it automatically includes the web app and its dependencies. Select `apps-web` without `preserve-docs` to keep the web app without documentation.
 
+Local `packages/` dependencies are included automatically. Vendor dependencies use their published npm versions unless individually selected or `include-vendor-deps` is enabled to include them locally.
+
 Finally, clone your new repository and navigate to the project directory:
 
 ```bash

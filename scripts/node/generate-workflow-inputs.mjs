@@ -38,7 +38,7 @@ const MAX_INPUTS = 25;
 const OWNER_INPUT_KEY = 'new-owner';
 const NAME_INPUT_KEY = 'new-name';
 const OVERFLOW_INPUT_KEY = 'preserve-extra';
-const RESERVED_INPUT_COUNT = 3; // owner + name + documentation
+const RESERVED_INPUT_COUNT = 4; // owner + name + documentation + vendor dependencies
 
 // Marker pairs that delimit the two generated sections in the workflow file.
 const MARKERS = {
@@ -142,6 +142,10 @@ const inputLines = [
 	`        default: ""`,
 	`      preserve-docs:`,
 	`        description: "Preserve web documentation (also preserves apps/web and its dependencies)"`,
+	`        type: boolean`,
+	`        default: false`,
+	`      include-vendor-deps:`,
+	`        description: "Automatically include vendor dependencies locally"`,
 	`        type: boolean`,
 	`        default: false`,
 ];

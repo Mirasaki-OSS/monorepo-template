@@ -153,12 +153,13 @@ fi
 if file_exists "$README_FILE"; then
   PREPARE_NOTE_LINE='> Open `Actions` -> `Prepare Template` -> `Run workflow`, then choose the apps, packages, and vendor libraries you want to preserve as local workspaces (packages). Anything not preserved will fall back to its current published package version when possible.'
   PREPARE_DOCS_LINE='Select `preserve-docs` to retain the documentation site and its source metadata; this also preserves the web app and its dependencies. Selecting `apps-web` without `preserve-docs` retains the web app without the documentation integration. The `preserve-extra` input accepts workspaces that do not fit in the checkbox list.'
+  PREPARE_VENDOR_LINE='Local `packages/` dependencies are included automatically. Vendor dependencies use their published npm versions unless individually selected or `include-vendor-deps` is enabled to include them locally.'
 
   if grep -Fq "$PREPARE_NOTE_LINE" "$README_FILE"; then
     log_section "Removing template workflow NOTE block from README.md"
-    awk -v note_line="$PREPARE_NOTE_LINE" -v docs_line="$PREPARE_DOCS_LINE" '
+    awk -v note_line="$PREPARE_NOTE_LINE" -v docs_line="$PREPARE_DOCS_LINE" -v vendor_line="$PREPARE_VENDOR_LINE" '
       {
-        if ($0 == docs_line) {
+        if ($0 == docs_line || $0 == vendor_line) {
           next
         }
         if ($0 == "> [!NOTE]") {

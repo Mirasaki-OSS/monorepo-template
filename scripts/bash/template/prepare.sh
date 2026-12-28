@@ -19,6 +19,26 @@ log_section "Preparing repository from template"
 log_info "Preserving packages for template..."
 REPO_OWNER="$REPO_OWNER" REPO_NAME="$REPO_NAME" PRESERVE_LIST="$PRESERVE_LIST" "$(dirname "${BASH_SOURCE[0]}")/preserve-packages.sh"
 
+PUBLISHED_VENDOR_REFERENCES=$(node - "$(get_project_root)" <<'NODE'
+const { existsSync, readdirSync, readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const root = process.argv[2];
+for (const entry of readdirSync(join(root, 'vendor'), { withFileTypes: true })) {
+  if (!entry.isDirectory() || existsSync(join(root, 'packages', entry.name))) continue;
+  const manifest = join(root, 'vendor', entry.name, 'package.json');
+  if (!existsSync(manifest)) continue;
+  const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
+  if (pkg.name?.startsWith('@md-oss/')) console.log(pkg.name);
+  if (pkg.bin && typeof pkg.bin === 'object') {
+    for (const name of Object.keys(pkg.bin)) {
+      if (name.startsWith('md-oss-')) console.log(name);
+    }
+  }
+}
+NODE
+)
+export PUBLISHED_VENDOR_REFERENCES
+
 node "$(get_project_root)/scripts/node/configure-template-docs.mjs" "$(get_project_root)" "$PRESERVE_DOCS"
 node "$(get_project_root)/scripts/node/configure-template-cms.mjs" "$(get_project_root)"
 

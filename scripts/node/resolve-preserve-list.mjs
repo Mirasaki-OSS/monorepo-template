@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Resolves the full workspace preserve list from an explicit input or built-in
-// defaults, expanding each entry transitively to include all workspace-protocol
-// dependencies (BFS).
+// defaults, expanding workspace-protocol dependencies transitively (BFS).
+// Vendor dependencies are included only when explicitly selected or requested.
 //
 // Outputs one resolved workspace path per line to stdout, e.g.:
 //   apps/cli
@@ -9,7 +9,7 @@
 //   vendor/config
 //
 // Usage:
-//   node resolve-preserve-list.mjs --project-root=<path> [--preserve-list=<csv>] [--preserve-docs]
+//   node resolve-preserve-list.mjs --project-root=<path> [--preserve-list=<csv>] [--preserve-docs] [--include-vendor-deps]
 //
 // Default preserve list (when --preserve-list is omitted or empty):
 //   apps/cli, packages/utils, vendor/config
@@ -99,7 +99,7 @@ function collectWorkspaces(projectRoot) {
  * For each workspace in the queue, follows workspace: deps and adds their
  * workspace paths to the resolved set until no new entries are found.
  */
-function resolveTransitive(seeds, byName, byPath) {
+function resolveTransitive(seeds, byName, byPath, includeVendorDeps) {
 	const resolved = new Set();
 	const queue = [...seeds];
 
@@ -113,7 +113,11 @@ function resolveTransitive(seeds, byName, byPath) {
 
 		for (const depName of info.workspaceDeps) {
 			const depInfo = byName.get(depName);
-			if (depInfo && !resolved.has(depInfo.workspacePath)) {
+			if (
+				depInfo &&
+				(includeVendorDeps || !depInfo.workspacePath.startsWith('vendor/')) &&
+				!resolved.has(depInfo.workspacePath)
+			) {
 				queue.push(depInfo.workspacePath);
 			}
 		}
@@ -135,6 +139,7 @@ const { values } = parseArgs({
 		'project-root': { type: 'string' },
 		'preserve-list': { type: 'string', default: '' },
 		'preserve-docs': { type: 'boolean', default: false },
+		'include-vendor-deps': { type: 'boolean', default: false },
 	},
 });
 
@@ -163,7 +168,12 @@ for (const seed of seeds) {
 	}
 }
 
-const resolved = resolveTransitive(seeds, byName, byPath);
+const resolved = resolveTransitive(
+	seeds,
+	byName,
+	byPath,
+	values['include-vendor-deps']
+);
 
 // Output sorted workspace paths, one per line
 for (const workspacePath of [...resolved].sort()) {

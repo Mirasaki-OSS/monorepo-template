@@ -37,6 +37,8 @@ Select `preserve-docs` to retain the documentation site and its source metadata;
 
 Select `apps-cms` to include the optional [Payload CMS](./apps/cms/README.md), web app, and public blog.
 
+Local `packages/` dependencies are included automatically. Vendor dependencies use their published npm versions unless individually selected or `include-vendor-deps` is enabled to include them locally.
+
 The `preserve-extra` input accepts workspaces that do not fit in the checkbox list.
 
 <!--

@@ -39,6 +39,14 @@ NEW_REF_TITLE="$(printf '%s' "$NEW_REF_SPACE" | awk '{for (i=1;i<=NF;i++) $i=tou
 
 OLD_OWNERS_REGEX="$(IFS='|'; echo "${OLD_OWNERS[*]}")"
 
+PUBLISHED_REFERENCE_REPLACEMENTS=()
+while IFS= read -r reference; do
+  [[ -z "$reference" ]] && continue
+  personalized="${reference/md-oss/$NEW_OWNER}"
+  personalized="${personalized//./\\.}"
+  PUBLISHED_REFERENCE_REPLACEMENTS+=(-e "s#${personalized}\\([^[:alnum:]_.-]\\|$\\)#${reference}\\1#g")
+done <<< "${PUBLISHED_VENDOR_REFERENCES:-}"
+
 # Files to search and replace in
 FILE_PATTERNS=(
   "*.json"
@@ -92,6 +100,7 @@ while IFS= read -r -d '' file; do
       SED_ARGS+=(-e "s|my app|$NEW_REF_SPACE|g")
       SED_ARGS+=(-e "s|My App|$NEW_REF_TITLE|g")
       SED_ARGS+=(-e "s/$OLD_NAME/$NEW_NAME/g")
+      SED_ARGS+=("${PUBLISHED_REFERENCE_REPLACEMENTS[@]}")
       sed "${SED_ARGS[@]}" "$file"
     else
       # Linux sed
@@ -105,6 +114,7 @@ while IFS= read -r -d '' file; do
       SED_ARGS+=(-e "s|my app|$NEW_REF_SPACE|g")
       SED_ARGS+=(-e "s|My App|$NEW_REF_TITLE|g")
       SED_ARGS+=(-e "s/$OLD_NAME/$NEW_NAME/g")
+      SED_ARGS+=("${PUBLISHED_REFERENCE_REPLACEMENTS[@]}")
       sed "${SED_ARGS[@]}" "$file"
     fi
     
