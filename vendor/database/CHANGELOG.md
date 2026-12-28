@@ -1,5 +1,11 @@
 # @md-oss/database
 
+## 1.0.1
+
+### Patch Changes
+
+- 0c6c56f: force release a new version to verify verified publisher
+
 ## 1.0.0
 
 ### Minor Changes
