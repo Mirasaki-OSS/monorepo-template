@@ -1,17 +1,33 @@
-import { docs } from 'collections/server';
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { type InferPageType, loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
-import { slugsPlugin } from 'fumadocs-core/source/slugs';
+import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import { statusBadgesPlugin } from 'fumadocs-core/source/status-badges';
+import { defineDocs } from 'fumadocs-mdx/macro';
+import { z } from 'zod';
 import { iconRenderer } from './client/icons';
 import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
 
+const docs = defineDocs({
+  dir: 'content/docs',
+  docs: {
+    async: false,
+    lastModified: true,
+    schema: pageSchema.extend({
+      description: pageSchema.shape.description.nonoptional(),
+      icon: pageSchema.shape.icon.optional(),
+      full: pageSchema.shape.full.optional().default(false),
+      renderInlineTOC: z.boolean(),
+    }),
+    postprocess: { includeProcessedMarkdown: true },
+  },
+  meta: { schema: metaSchema },
+});
+
 // See https://fumadocs.dev/docs/headless/source-api for more info
-export const source = loader({
+export const source = loader(docs.toFumadocsSource(), {
   baseUrl: docsRoute,
-  source: docs.toFumadocsSource(),
-  plugins: [lucideIconsPlugin(), slugsPlugin(), statusBadgesPlugin()],
+  plugins: [lucideIconsPlugin(), statusBadgesPlugin()],
   icon: iconRenderer,
 });
 

@@ -48,7 +48,7 @@ const { RESEND_API_KEY, RESEND_FROM_EMAIL: _RESEND_FROM_EMAIL } = serverEnv();
 
 const RESEND_FROM_EMAIL = _RESEND_FROM_EMAIL || '';
 
-export const resend = new Resend(RESEND_API_KEY);
+export const resend = new Resend(RESEND_API_KEY || '');
 
 export type EmailPropsTo<NameIsOptional extends boolean = false> = {
 	email: string;

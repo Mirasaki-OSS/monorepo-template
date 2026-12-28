@@ -128,7 +128,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
           on: 'nav', // only displayed on navbar, not mobile menu
           children: (
             <NavbarMenu>
-              <NavbarMenuTrigger asChild>
+              <NavbarMenuTrigger>
                 <Link href="/docs/guides/getting-started">Docs</Link>
               </NavbarMenuTrigger>
               <NavbarMenuContent className="block">

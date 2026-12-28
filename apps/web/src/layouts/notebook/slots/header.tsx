@@ -10,6 +10,7 @@ import { cn } from '@md-oss/design-system/lib/utils';
 import { usePathname } from 'fumadocs-core/framework';
 import Link from 'fumadocs-core/link';
 import { buttonVariants } from 'fumadocs-ui/components/ui/button';
+import { useTreePath } from 'fumadocs-ui/contexts/tree';
 import { useNotebookLayout } from 'fumadocs-ui/layouts/notebook';
 import {
   isLayoutTabActive,
@@ -43,8 +44,6 @@ export function Header(props: HeaderProps) {
   const navMode = nav?.mode ?? 'auto';
   const sidebarCollapsible = sidebar.collapsible ?? true;
   const showLayoutTabs = tabMode === 'navbar' && tabs.length > 0;
-
-  if (nav?.component) return nav.component;
 
   return (
     <header
@@ -195,9 +194,12 @@ function LayoutHeaderTabs({
   tabs: LayoutTab[];
 }) {
   const pathname = usePathname();
+  const path = useTreePath();
   const selectedIdx = useMemo(() => {
-    return tabs.findLastIndex((option) => isLayoutTabActive(option, pathname));
-  }, [tabs, pathname]);
+    return tabs.findLastIndex((option) =>
+      isLayoutTabActive(option, path, pathname)
+    );
+  }, [tabs, path, pathname]);
 
   return (
     <div className={cn('flex flex-row items-end gap-6', className)} {...props}>

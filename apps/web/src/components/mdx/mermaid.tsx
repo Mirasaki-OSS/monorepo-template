@@ -39,7 +39,6 @@ function MermaidContent({ chart }: { chart: string }) {
     startOnLoad: false,
     securityLevel: 'loose',
     fontFamily: 'inherit',
-    themeCSS: 'margin: 1.5rem auto 0;',
     theme: resolvedTheme === 'dark' ? 'dark' : 'default',
   });
 
@@ -51,6 +50,7 @@ function MermaidContent({ chart }: { chart: string }) {
 
   return (
     <div
+      className="[&>svg]:mx-auto [&>svg]:mt-6"
       ref={(container) => {
         if (container) bindFunctions?.(container);
       }}

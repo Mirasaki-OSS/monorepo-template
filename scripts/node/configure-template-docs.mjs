@@ -80,7 +80,6 @@ if (existsSync(join(web, 'package.json'))) {
 
 	const tsconfigPath = join(web, 'tsconfig.json');
 	const tsconfig = JSON.parse(readFileSync(tsconfigPath, 'utf8'));
-	delete tsconfig.compilerOptions.paths['collections/*'];
 	tsconfig.compilerOptions.types = tsconfig.compilerOptions.types.filter(
 		(type) => type !== 'mdx'
 	);

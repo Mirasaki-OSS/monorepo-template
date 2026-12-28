@@ -39,7 +39,7 @@ The web app uses Fumadocs with `content/docs` as the source directory.
 
 - `pnpm --filter @md-oss/web docs:sync` materializes external docs into committed files under `content/docs`.
 - `pnpm --filter @md-oss/web docs:invariants` checks docs layout assumptions and manifest integrity.
-- `postinstall` runs `fumadocs-mdx` so the MDX source metadata is generated locally.
+- Fumadocs loads documentation collections through its macro integration.
 
 Production builds should rely on committed documentation content already present in the repository rather than syncing docs at runtime.
 

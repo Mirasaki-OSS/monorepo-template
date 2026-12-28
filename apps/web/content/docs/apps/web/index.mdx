@@ -31,7 +31,7 @@ The global error page reports errors through `reportFrontendError` in
 optional Next.js digest to `NEXT_PUBLIC_API_URL`, without credentials, and
 logs reporting failures to the console. The same error object is reported at
 most once per page load. Error messages and stacks may contain sensitive
-information; see the [server documentation](https://github.com/Mirasaki-OSS/monorepo-template/blob/feat/auth-ui/apps/server/README.md#frontend-error-reporting)
+information; see the [server documentation](https://github.com/Mirasaki-OSS/monorepo-template/blob/mirasaki/apps/server/README.md#frontend-error-reporting)
 for limits, operational requirements and privacy considerations.
 
 ## Docs Pipeline
@@ -40,7 +40,7 @@ The web app uses Fumadocs with `content/docs` as the source directory.
 
 - `pnpm --filter @md-oss/web docs:sync` materializes external docs into committed files under `content/docs`.
 - `pnpm --filter @md-oss/web docs:invariants` checks docs layout assumptions and manifest integrity.
-- `postinstall` runs `fumadocs-mdx` so the MDX source metadata is generated locally.
+- Fumadocs loads documentation collections through its macro integration.
 
 Production builds should rely on committed documentation content already present in the repository rather than syncing docs at runtime.
 
