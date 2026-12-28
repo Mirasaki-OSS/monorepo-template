@@ -60,10 +60,31 @@ test('release uses the setup-node npm config with scoped GitHub authentication',
 			'https://npm.pkg.github.com/'
 		);
 		assert.equal(getRegistry('registry'), 'https://registry.npmjs.org/');
-		assert.match(workflow, /publish: pnpm publish:github/);
+		assert.match(workflow, /publish-script: pnpm publish:github/);
 	} finally {
 		rmSync(directory, { recursive: true, force: true });
 	}
+});
+
+test('npm publishing retries after successful release runs without changesets', () => {
+	const npmWorkflow = readFileSync(
+		join(root, '.github/workflows/publish-npm.yaml'),
+		'utf8'
+	);
+	for (const content of [workflow, npmWorkflow]) {
+		assert.match(content, /uses: changesets\/action@v2\.2\.0/);
+	}
+	assert.match(
+		workflow,
+		/has-changesets: \$\{\{ steps\.changesets\.outputs\.has-changesets \}\}/
+	);
+	assert.match(
+		workflow,
+		/if: needs\.release\.outputs\.has-changesets == 'false'/
+	);
+	assert.match(npmWorkflow, /publish-script: pnpm publish:ci/);
+	assert.match(npmWorkflow, /create-github-releases: false/);
+	assert.match(npmWorkflow, /push-git-tags: false/);
 });
 
 test('GitHub publish overrides only vendor package registries after preparation', () => {
