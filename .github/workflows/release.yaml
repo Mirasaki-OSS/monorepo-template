@@ -46,10 +46,11 @@ jobs:
 
       - name: Configure .npmrc
         run: |
-          cat << EOF > "$HOME/.npmrc"
-            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+          cat << 'EOF' > "$NPM_CONFIG_USERCONFIG"
+            //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
             @mirasaki-oss:registry=https://npm.pkg.github.com/
             @md-oss:registry=https://registry.npmjs.org/
+            registry=https://registry.npmjs.org/
           EOF
 
       - name: Install workspace root dependencies
@@ -72,7 +73,7 @@ jobs:
         with:
           commit: "chore: update versions"
           title: "chore: update versions"
-          publish: pnpm publish:ci
+          publish: pnpm publish:github
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
