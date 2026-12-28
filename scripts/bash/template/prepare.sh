@@ -67,6 +67,9 @@ log_info "Regenerating package lockfile..."
 cd "$(get_project_root)" || fail "Failed to change to project root"
 pnpm install --lockfile-only --ignore-scripts
 
+# Keep old catalog entries until pnpm has refreshed the template lockfile.
+node "$(get_project_root)/scripts/bash/template/prune-catalog.mjs" "$(get_project_root)" "$PRESERVE_DOCS"
+
 # Finally, let's remove scripts/bash/template itself
 TEMPLATE_SCRIPT_DIR="$(dirname "${BASH_SOURCE[0]}")"
 if dir_exists "$TEMPLATE_SCRIPT_DIR"; then

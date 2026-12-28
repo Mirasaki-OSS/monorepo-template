@@ -31,6 +31,9 @@ scripts/node/configure-template-cms.mjs
 .github/workflows/prepare-template.yaml
 tests/prepare-template-workflow.test.mjs
 tests/workspace-packages.test.mjs
+tests/changesets-version.test.mjs
+tests/release-lockfile.test.mjs
+tests/release-registry.test.mjs
 
 # Changelogs
 packages/*/CHANGELOG.md

@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 // Configure documentation integration in the prepared repository.
-import {
-	copyFileSync,
-	existsSync,
-	readdirSync,
-	readFileSync,
-	writeFileSync,
-} from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { docsDependencies } from '../bash/template/prune-catalog.mjs';
 
 const root = process.argv[2];
 if (!root) throw new Error('Project root is required');
@@ -20,24 +15,6 @@ if (process.argv[3] === 'true') {
 	writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`);
 	process.exit(0);
 }
-const docsDependencies = [
-	'@fuma-translate/react',
-	'@fumadocs/cli',
-	'@tailwindcss/typography',
-	'@types/mdx',
-	'fumadocs-core',
-	'fumadocs-mdx',
-	'fumadocs-openapi',
-	'fumadocs-ui',
-	'katex',
-	'mermaid',
-	'rehype-katex',
-	'remark-directive',
-	'remark-gfm',
-	'remark-github-blockquote-alert',
-	'remark-math',
-];
-
 function edit(path, replacements) {
 	const file = join(root, path);
 	let text = readFileSync(file, 'utf8');
@@ -285,40 +262,3 @@ if (existsSync(join(root, 'apps/server/README.md'))) {
 
 edit('.gitignore', [['.source\n', '']]);
 edit('.dockerignore', [['!apps/web/content/docs/**/*.md\n', '']]);
-
-const manifests = [join(root, 'package.json')];
-for (const directory of ['apps', 'packages', 'vendor']) {
-	const section = join(root, directory);
-	if (!existsSync(section)) continue;
-	for (const entry of readdirSync(section, { withFileTypes: true })) {
-		const manifest = join(section, entry.name, 'package.json');
-		if (entry.isDirectory() && existsSync(manifest)) manifests.push(manifest);
-	}
-}
-const used = new Set();
-for (const manifest of manifests) {
-	const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
-	for (const field of [
-		'dependencies',
-		'devDependencies',
-		'peerDependencies',
-		'optionalDependencies',
-	]) {
-		for (const name of Object.keys(pkg[field] ?? {})) used.add(name);
-	}
-}
-const workspacePath = join(root, 'pnpm-workspace.yaml');
-let workspace = readFileSync(workspacePath, 'utf8');
-for (const name of docsDependencies) {
-	if (used.has(name)) continue;
-	workspace = workspace
-		.split('\n')
-		.filter(
-			(line) =>
-				![`  ${name}:`, `  '${name}':`, `  "${name}":`].some((prefix) =>
-					line.startsWith(prefix)
-				)
-		)
-		.join('\n');
-}
-writeFileSync(workspacePath, workspace);

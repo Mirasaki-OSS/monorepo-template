@@ -87,17 +87,20 @@ const fs = require('node:fs');
 const path = process.argv[2];
 const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
 const testScript = pkg.scripts?.test;
-const templateRunner = 'tsx --test tests/*.test.mjs';
+const templateRunners = [
+  'tsx --test tests/*.test.mjs',
+  'tsx --test tests/prepare-template-workflow.test.mjs tests/workspace-packages.test.mjs',
+];
 const commands = testScript?.split(/\s*(?:&&|;)\s*/) ?? [];
 if (
   (commands.length === 2 || commands.length === 3) &&
-  commands.filter((command) => command === templateRunner).length === 1 &&
+  commands.filter((command) => templateRunners.includes(command)).length === 1 &&
   commands.filter((command) => command === 'turbo run test').length === 1 &&
-  commands.every((command) => [templateRunner, 'turbo run test', 'exit'].includes(command))
+  commands.every((command) => [...templateRunners, 'turbo run test', 'exit'].includes(command))
 ) {
   pkg.scripts.test = 'turbo run test';
   fs.writeFileSync(path, `${JSON.stringify(pkg, null, '\t')}\n`);
-} else if (testScript?.includes(templateRunner)) {
+} else if (templateRunners.some((runner) => testScript?.includes(runner))) {
   console.warn('Root test runner was not removed: unrecognized test script. Update package.json manually.');
 }
 NODE
