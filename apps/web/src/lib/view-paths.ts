@@ -1,5 +1,5 @@
-import type { PartialExtendedViewPaths } from '@md-oss/design-system/components/auth/pages/view-paths';
-import { magicLinkPlugin } from '@md-oss/design-system/lib/auth/magic-link-plugin';
+import type { PartialExtendedViewPaths } from '@md-oss/auth-ui/components/auth/pages/view-paths';
+import { magicLinkPlugin } from '@md-oss/auth-ui/lib/auth/magic-link-plugin';
 
 export const customExtendedViewPaths: PartialExtendedViewPaths = {
   settings: {

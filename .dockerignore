@@ -9,6 +9,7 @@ build
 **/build
 .next
 **/.next
+apps/cms/media/
 
 # Build artifacts
 .turbo

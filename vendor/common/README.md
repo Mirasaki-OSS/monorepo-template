@@ -12,6 +12,7 @@ Constants, magic numbers, and utilities used commonly across projects.
 ## Constants
 
 ### Byte Sizes
+
 ```typescript
 import { ByteMagic } from '@md-oss/common';
 
@@ -20,6 +21,7 @@ console.log(ByteMagic.GIGABYTE); // 1073741824
 ```
 
 ### Discord Limits
+
 ```typescript
 import { DiscordMagic } from '@md-oss/common';
 
@@ -29,6 +31,7 @@ console.log(DiscordMagic.FILE_SIZE_MAX); // 8388608 (8MB)
 ```
 
 ### Time Conversions
+
 ```typescript
 import { TimeMagic } from '@md-oss/common';
 
@@ -40,6 +43,7 @@ console.log(TimeMagic.MILLISECONDS_PER_DAY); // 86400000
 ## Utilities
 
 ### Array Utilities
+
 ```typescript
 import { ArrayUtils } from '@md-oss/common';
 
@@ -56,6 +60,7 @@ ArrayUtils.isNumberArray([1, 2, 3]); // true
 ```
 
 ### String Utilities
+
 ```typescript
 import { StringUtils } from '@md-oss/common';
 
@@ -74,6 +79,7 @@ StringUtils.isUrl('https://example.com'); // true
 ```
 
 ### Number Utilities
+
 ```typescript
 import { NumberUtils } from '@md-oss/common';
 
@@ -93,6 +99,7 @@ NumberUtils.INT64_MAX; // 9223372036854775807n
 ```
 
 ### Object Utilities
+
 ```typescript
 import { ObjectUtils } from '@md-oss/common';
 
@@ -110,6 +117,7 @@ ObjectUtils.getValueAtPath({ user: { name: 'John' } }, 'user.name'); // 'John'
 ```
 
 ### Random Utilities
+
 ```typescript
 import { RandomUtils } from '@md-oss/common';
 
@@ -129,6 +137,7 @@ RandomUtils.randomString(8, { useUppercase: true, useNumeric: true });
 ```
 
 ### Time Utilities
+
 ```typescript
 import { TimeUtils } from '@md-oss/common';
 
@@ -149,6 +158,7 @@ TimeUtils.bigIntDurationToHumanReadable(startTime); // format duration
 ```
 
 ### Runtime Utilities
+
 ```typescript
 import { RuntimeUtils } from '@md-oss/common';
 
@@ -162,19 +172,20 @@ const result = await RuntimeUtils.awaitOrTimeout(promise, 5000);
 
 // Safe timeout/interval (handles values > INT32_MAX)
 RuntimeUtils.safeSetTimeout(86400000, false, () => {
-  console.log('runs after 24 hours');
+	console.log('runs after 24 hours');
 });
 
 RuntimeUtils.safeSetInterval(1000, () => {
-  console.log('runs every second');
+	console.log('runs every second');
 });
 
 RuntimeUtils.safeSetAsyncInterval(1000, async () => {
-  await doAsyncWork();
+	await doAsyncWork();
 });
 ```
 
 ### MIME Type Utilities
+
 ```typescript
 import { MimeTypeUtils } from '@md-oss/common';
 
@@ -183,7 +194,7 @@ MimeTypeUtils.isAllowedMimeType('image/png', 'IMAGE'); // true
 MimeTypeUtils.isAllowedMimeType('application/pdf', 'SAFE'); // true
 
 // HTML input accept strings
-MimeTypeUtils.getInputAccept('IMAGE'); 
+MimeTypeUtils.getInputAccept('IMAGE');
 // 'image/png,image/jpeg,image/webp,...'
 
 // Type resolution
@@ -198,6 +209,7 @@ MimeTypeUtils.isInlineContentDisposition('application/zip'); // false
 ## API
 
 ### Status Codes
+
 ```typescript
 import { statusCodes, type StatusCode } from '@md-oss/common';
 
@@ -211,35 +223,36 @@ statusCodes.INTERNAL_SERVER_ERROR; // 500
 ```
 
 ### API Errors
+
 ```typescript
 import { HTTPError, isHTTPError, parseError } from '@md-oss/common';
 
 // Create API errors
 const error = new HTTPError(404, {
-  code: 'NOT_FOUND',
-  message: 'Resource not found',
-  details: { id: '123' }
+	code: 'NOT_FOUND',
+	message: 'Resource not found',
+	details: { id: '123' },
 });
 
 // Alternative constructor syntax
 const error2 = new HTTPError({
-  status: 400,
-  code: 'VALIDATION_ERROR',
-  message: 'Invalid input',
-  headers: { 'X-Custom': 'value' }
+	status: 400,
+	code: 'VALIDATION_ERROR',
+	message: 'Invalid input',
+	headers: { 'X-Custom': 'value' },
 });
 
 // Type guards
 if (isHTTPError(error)) {
-  console.log(error.statusCode, error.body.code);
+	console.log(error.statusCode, error.body.code);
 }
 
 // Parse unknown errors into HTTPError
 try {
-  await someOperation();
+	await someOperation();
 } catch (err) {
-  const HTTPError = parseError(err, 'OPERATION_FAILED', 'Operation failed');
-  throw HTTPError;
+	const HTTPError = parseError(err, 'OPERATION_FAILED', 'Operation failed');
+	throw HTTPError;
 }
 
 // Serialize to JSON
@@ -247,40 +260,42 @@ const json = error.toJSON();
 ```
 
 ### Request/Response Types
+
 ```typescript
-import type { 
-  MinimalRequest, 
-  MinimalResponse, 
-  MinimalNextFunction,
-  MinimalRequestHandler 
+import type {
+	MinimalRequest,
+	MinimalResponse,
+	MinimalNextFunction,
+	MinimalRequestHandler,
 } from '@md-oss/common';
 
 // Framework-agnostic request handler types
 const handler: MinimalRequestHandler = async (req, res, next) => {
-  const userIp = req.ip;
-  const params = req.params;
-  const query = req.query;
-  
-  res.status(200).json({ success: true });
+	const userIp = req.ip;
+	const params = req.params;
+	const query = req.query;
+
+	res.status(200).json({ success: true });
 };
 ```
 
 ## Schemas
 
 ### Zod Utilities
+
 ```typescript
-import { 
-  isFieldRequired, 
-  requiredKeys, 
-  zodEnumFromObjectKeys,
-  paginationQuerySchema 
+import {
+	isFieldRequired,
+	requiredKeys,
+	zodEnumFromObjectKeys,
+	paginationQuerySchema,
 } from '@md-oss/common';
 import { z } from 'zod';
 
 // Check if a field is required
 const schema = z.object({
-  name: z.string(),
-  age: z.number().optional(),
+	name: z.string(),
+	age: z.number().optional(),
 });
 isFieldRequired(schema, 'name'); // true
 isFieldRequired(schema, 'age'); // false
@@ -296,40 +311,42 @@ const roleEnum = zodEnumFromObjectKeys(roles);
 
 // Pagination schema
 const paginationSchema = paginationQuerySchema({
-  min: 1,
-  max: 100,
-  defaultLimit: 25
+	min: 1,
+	max: 100,
+	defaultLimit: 25,
 });
 
 // Parse pagination query
 const { limit, offset } = paginationSchema.parse({
-  limit: '50',
-  offset: '0'
+	limit: '50',
+	offset: '0',
 });
 ```
 
 ### Signed URL Schema
+
 ```typescript
 import { signedUrlSchema, type SignedUrlSchema } from '@md-oss/common';
 
 // Validate signed URL parameters
 const params = signedUrlSchema.parse({
-  expires: 1640995200,
-  sig: 'abc123',
-  ref: 'user-123'
+	expires: 1640995200,
+	sig: 'abc123',
+	ref: 'user-123',
 });
 ```
 
 ### Pagination Type
+
 ```typescript
 import type { Pagination } from '@md-oss/common';
 
 const pagination: Pagination = {
-  totalItems: 100,
-  currentPage: 1,
-  itemsPerPage: 25,
-  totalPages: 4,
-  limit: 25,
-  offset: 0
+	totalItems: 100,
+	currentPage: 1,
+	itemsPerPage: 25,
+	totalPages: 4,
+	limit: 25,
+	offset: 0,
 };
 ```

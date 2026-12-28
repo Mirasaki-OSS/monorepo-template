@@ -9,6 +9,10 @@ This package includes:
 - Theme providers and helpers
 - Form utilities such as schema-driven object forms
 
+Authentication components, plugins, and email templates are provided by
+`@md-oss/auth-ui`; data table components and utilities are provided by
+`@md-oss/admin-ui`.
+
 ## Quick usage
 
 ```tsx
@@ -76,6 +80,8 @@ The following list reflects the current component export entrypoints from this p
 - `./components/theme/registry` - Theme registry wiring for SSR/client hydration.
 - `./components/theme/switcher` - Theme switcher control component.
 - `./components/theme/toggle` - Theme toggle control component.
+
+> You can generate a custom theme [here](https://ui.shadcn.com/create), or [extend the preset we use by default](https://ui.shadcn.com/create?preset=b7BYMJZwW). After generating your theme configuration, simply copy it and paste it in a `.css` file that is loaded/imported across your app.
 
 ### UI primitives
 

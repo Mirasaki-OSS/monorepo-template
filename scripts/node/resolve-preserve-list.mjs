@@ -9,7 +9,7 @@
 //   vendor/config
 //
 // Usage:
-//   node resolve-preserve-list.mjs --project-root=<path> [--preserve-list=<csv>]
+//   node resolve-preserve-list.mjs --project-root=<path> [--preserve-list=<csv>] [--preserve-docs]
 //
 // Default preserve list (when --preserve-list is omitted or empty):
 //   apps/cli, packages/utils, vendor/config
@@ -37,6 +37,7 @@ const DEFAULT_PRESERVE_LIST = ['apps/cli', 'packages/utils', 'vendor/config'];
  */
 const SERVICE_DEPS = {
 	'apps/web': ['apps/server'],
+	'apps/cms': ['apps/web'],
 };
 
 // ---- helpers ----------------------------------------------------------------
@@ -133,6 +134,7 @@ const { values } = parseArgs({
 	options: {
 		'project-root': { type: 'string' },
 		'preserve-list': { type: 'string', default: '' },
+		'preserve-docs': { type: 'boolean', default: false },
 	},
 });
 
@@ -149,6 +151,7 @@ const seeds = rawList.trim()
 			.map((s) => s.trim())
 			.filter(Boolean)
 	: [...DEFAULT_PRESERVE_LIST];
+if (values['preserve-docs']) seeds.push('apps/web');
 
 const { byName, byPath } = collectWorkspaces(projectRoot);
 

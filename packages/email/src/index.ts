@@ -1,46 +1,46 @@
 import {
 	DeleteAccountVerificationEmail,
 	type DeleteAccountVerificationEmailProps,
-} from '@md-oss/design-system/components/auth/email/delete-account-verification';
+} from '@md-oss/auth-ui/components/auth/email/delete-account-verification';
 import {
 	EmailChangedEmail,
 	type EmailChangedEmailProps,
-} from '@md-oss/design-system/components/auth/email/email-changed';
+} from '@md-oss/auth-ui/components/auth/email/email-changed';
 import {
 	EmailChangedVerificationEmail,
 	type EmailChangedVerificationEmailProps,
-} from '@md-oss/design-system/components/auth/email/email-changed-verification';
+} from '@md-oss/auth-ui/components/auth/email/email-changed-verification';
 import {
 	EmailVerificationEmail,
 	type EmailVerificationEmailProps,
-} from '@md-oss/design-system/components/auth/email/email-verification';
+} from '@md-oss/auth-ui/components/auth/email/email-verification';
 import {
 	MagicLinkEmail,
 	type MagicLinkEmailProps,
-} from '@md-oss/design-system/components/auth/email/magic-link';
+} from '@md-oss/auth-ui/components/auth/email/magic-link';
 import {
 	NewDeviceEmail,
 	type NewDeviceEmailProps,
-} from '@md-oss/design-system/components/auth/email/new-device';
+} from '@md-oss/auth-ui/components/auth/email/new-device';
 import {
 	OtpEmail,
 	type OtpEmailProps,
-} from '@md-oss/design-system/components/auth/email/otp-email';
+} from '@md-oss/auth-ui/components/auth/email/otp-email';
 import {
 	PasswordChangedEmail,
 	type PasswordChangedEmailProps,
-} from '@md-oss/design-system/components/auth/email/password-changed';
+} from '@md-oss/auth-ui/components/auth/email/password-changed';
 import {
 	ResetPasswordEmail,
 	type ResetPasswordEmailProps,
-} from '@md-oss/design-system/components/auth/email/reset-password';
+} from '@md-oss/auth-ui/components/auth/email/reset-password';
 
 export {
 	VerificationEmail,
 	type VerificationEmailProps,
-} from '@md-oss/design-system/components/auth/email/verification-email-base';
+} from '@md-oss/auth-ui/components/auth/email/verification-email-base';
 
-import { render } from '@react-email/components';
+import { render } from 'react-email';
 import { Resend } from 'resend';
 import { serverEnv } from './env';
 

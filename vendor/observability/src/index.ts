@@ -2,18 +2,16 @@ import createDebug from 'debug';
 import pino, {
 	multistream,
 	type Logger as PinoLogger,
+	levels as pinoLevels,
 	type StreamEntry,
 } from 'pino';
+
+export const levels = pinoLevels;
 
 export type LogLevel = 'trace' | 'debug' | 'info' | 'warn' | 'error';
 
 export type LegacyLogLevel =
-	| 'error'
-	| 'warn'
-	| 'info'
-	| 'verbose'
-	| 'debug'
-	| 'silly';
+	'error' | 'warn' | 'info' | 'verbose' | 'debug' | 'silly';
 
 export type LogTransport = 'console' | 'file' | 'both';
 

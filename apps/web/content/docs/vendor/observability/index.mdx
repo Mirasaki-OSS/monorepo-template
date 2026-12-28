@@ -35,9 +35,9 @@ logger.silly('Very detailed debug info');
 
 // Log errors with stack traces
 try {
-  throw new Error('Something went wrong');
+	throw new Error('Something went wrong');
 } catch (error) {
-  logger.error('Operation failed', { error });
+	logger.error('Operation failed', { error });
 }
 ```
 
@@ -50,8 +50,8 @@ import { createChildLogger } from '@md-oss/observability';
 
 // Create a logger for a specific service
 const userServiceLogger = createChildLogger({
-  service: 'user-service',
-  component: 'authentication'
+	service: 'user-service',
+	component: 'authentication',
 });
 
 userServiceLogger.info('User authenticated', { userId: 123 });
@@ -59,8 +59,8 @@ userServiceLogger.info('User authenticated', { userId: 123 });
 
 // Create a logger for a specific request
 const requestLogger = createChildLogger({
-  requestId: 'req-abc-123',
-  userId: 456
+	requestId: 'req-abc-123',
+	userId: 456,
 });
 
 requestLogger.info('Processing request');
@@ -122,12 +122,12 @@ LOG_DIR=/var/log/app
 
 ```json
 {
-  "level": "info",
-  "message": "User logged in",
-  "timestamp": "2026-01-27 10:30:45",
-  "service": "my-app",
-  "version": "1.0.0",
-  "userId": 123
+	"level": "info",
+	"message": "User logged in",
+	"timestamp": "2026-01-27 10:30:45",
+	"service": "my-app",
+	"version": "1.0.0",
+	"userId": 123
 }
 ```
 
@@ -143,10 +143,10 @@ import winston from 'winston';
 
 // Add a custom transport
 transports.push(
-  new winston.transports.Http({
-    host: 'log-server.example.com',
-    port: 8080
-  })
+	new winston.transports.Http({
+		host: 'log-server.example.com',
+		port: 8080,
+	})
 );
 ```
 
@@ -159,7 +159,7 @@ console.log('Current log level:', logLevel); // 'info'
 
 // Conditionally log based on level
 if (logLevel === 'debug' || logLevel === 'silly') {
-  logger.debug('Detailed debug information');
+	logger.debug('Detailed debug information');
 }
 ```
 
@@ -170,15 +170,15 @@ import { logger } from '@md-oss/observability';
 
 // Log with structured metadata
 logger.info('User action', {
-  action: 'login',
-  userId: 123,
-  ip: '192.168.1.1',
-  timestamp: Date.now()
+	action: 'login',
+	userId: 123,
+	ip: '192.168.1.1',
+	timestamp: Date.now(),
 });
 
 // String interpolation with metadata
 logger.info('User %s performed %s', 'John', 'login', {
-  userId: 123
+	userId: 123,
 });
 ```
 
@@ -220,9 +220,9 @@ logger.silly('Raw request data', { headers, body });
 ```typescript
 // Good - includes context
 logger.error('Database query failed', {
-  query: 'SELECT * FROM users',
-  error,
-  duration: 1500
+	query: 'SELECT * FROM users',
+	error,
+	duration: 1500,
 });
 
 // Bad - lacks context
@@ -236,16 +236,16 @@ logger.error('Query failed');
 const userLogger = createChildLogger({ module: 'users' });
 
 export function getUser(id: number) {
-  userLogger.info('Fetching user', { userId: id });
-  // ...
+	userLogger.info('Fetching user', { userId: id });
+	// ...
 }
 
 // api/orders.ts
 const orderLogger = createChildLogger({ module: 'orders' });
 
 export function createOrder(data: Order) {
-  orderLogger.info('Creating order', { order: data });
-  // ...
+	orderLogger.info('Creating order', { order: data });
+	// ...
 }
 ```
 
@@ -254,10 +254,10 @@ export function createOrder(data: Order) {
 ```typescript
 // Good - structured and searchable
 logger.info('User login', {
-  event: 'user.login',
-  userId: 123,
-  ip: req.ip,
-  userAgent: req.headers['user-agent']
+	event: 'user.login',
+	userId: 123,
+	ip: req.ip,
+	userAgent: req.headers['user-agent'],
 });
 
 // Bad - unstructured string
@@ -273,7 +273,7 @@ logger.info(`User ${userId} logged in from ${ip}`);
 ```typescript
 // Avoid expensive serialization if not needed
 if (logLevel === 'debug') {
-  logger.debug('Complex object', JSON.stringify(largeObject, null, 2));
+	logger.debug('Complex object', JSON.stringify(largeObject, null, 2));
 }
 ```
 

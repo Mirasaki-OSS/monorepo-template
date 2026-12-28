@@ -1,5 +1,6 @@
 # Turbo and build artifacts
 .turbo
+.turbo-cache
 tsconfig.tsbuildinfo
 .source
 
@@ -23,10 +24,17 @@ next-env.d.ts
 
 # Docker Build
 deploy/compose/.buildx-cache
+deploy/artifacts/uploads/
 deploy/docker/context-report
 deploy/compose/compose.local.yaml
+
+# CMS media files
+apps/cms/media/
 
 # Local/Development files
 TODO.md
 .idea
 sandbox
+
+# Redis
+dump.rdb

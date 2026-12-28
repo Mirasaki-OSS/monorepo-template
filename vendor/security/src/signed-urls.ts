@@ -130,9 +130,7 @@ export type VerifySignedUrlFromRequestOptions = {
 };
 
 export type SignedAccessError =
-	| 'MISSING_SIGNATURE'
-	| 'INVALID_SIGNATURE'
-	| 'EXPIRED_SIGNATURE';
+	'MISSING_SIGNATURE' | 'INVALID_SIGNATURE' | 'EXPIRED_SIGNATURE';
 export type SignedAccess =
 	| {
 			type: 'verified';

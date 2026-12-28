@@ -1,11 +1,6 @@
 export type QueryPrimitive = string | number | boolean;
 export type QueryValue =
-	| QueryPrimitive
-	| null
-	| undefined
-	| QueryPrimitive[]
-	| null[]
-	| undefined[];
+	QueryPrimitive | null | undefined | QueryPrimitive[] | null[] | undefined[];
 
 export type HttpRequestRetryOptions = {
 	enabled?: boolean;

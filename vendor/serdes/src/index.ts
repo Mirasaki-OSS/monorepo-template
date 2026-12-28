@@ -22,12 +22,7 @@ export { parseToml, stringifyToml } from './toml';
 export { parseYaml, stringifyYaml } from './yaml';
 
 export type SerdesFormat =
-	| 'json'
-	| 'yaml'
-	| 'toml'
-	| 'messagepack'
-	| 'msgpack'
-	| 'cbor';
+	'json' | 'yaml' | 'toml' | 'messagepack' | 'msgpack' | 'cbor';
 
 const ensureTextPayload = (format: SerdesFormat, payload: unknown): string => {
 	if (typeof payload !== 'string') {

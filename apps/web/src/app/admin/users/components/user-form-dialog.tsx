@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ClientAuthContext, UserView } from '@md-oss/api/types';
 import { createEmptyUser, userViewSchema } from '@md-oss/api/types';
+import { UserAvatar } from '@md-oss/auth-ui/components/auth/user/user-avatar';
 import { titleCase } from '@md-oss/common/utils/strings';
-import { UserAvatar } from '@md-oss/design-system/components/auth/user/user-avatar';
 import { Badge } from '@md-oss/design-system/components/ui/badge';
 import {
   ResponsiveDialog,

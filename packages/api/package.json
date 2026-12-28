@@ -17,7 +17,8 @@
 		"./context": "./src/context.ts",
 		"./env": "./src/env.ts",
 		"./types": "./src/types.ts",
-		"./routers": "./src/routers/index.ts"
+		"./routers": "./src/routers/index.ts",
+		"./openapi": "./src/openapi.ts"
 	},
 	"publishConfig": {
 		"main": "./dist/index.cjs",
@@ -93,22 +94,35 @@
 					"types": "./dist/routers/index.d.mts",
 					"default": "./dist/routers/index.mjs"
 				}
+			},
+			"./openapi": {
+				"require": {
+					"types": "./dist/openapi.d.cts",
+					"default": "./dist/openapi.cjs"
+				},
+				"import": {
+					"types": "./dist/openapi.d.mts",
+					"default": "./dist/openapi.mjs"
+				}
 			}
 		}
 	},
 	"scripts": {
 		"build": "pnpm exec md-oss-sync-package-exports && pnpm exec md-oss-apply-package-publish-config && pkgroll --minify --clean-dist --sourcemap  --define.process.env.NODE_ENV='\"production\"' --define.DEBUG=false",
 		"clean": "git clean -xdf .turbo dist node_modules tsconfig.tsbuildinfo",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"test": "tsx --test tests/*.test.ts"
 	},
 	"devDependencies": {
 		"@md-oss/config": "workspace:^",
 		"@md-oss/scripts": "workspace:^",
 		"pkgroll": "catalog:",
+		"tsx": "catalog:",
 		"typescript": "catalog:"
 	},
 	"dependencies": {
 		"@better-auth/api-key": "catalog:",
+		"@better-auth/core": "catalog:",
 		"@better-auth/passkey": "catalog:",
 		"@md-oss/auth": "workspace:^",
 		"@md-oss/authz": "workspace:^",
@@ -117,6 +131,8 @@
 		"@md-oss/db": "workspace:^",
 		"@md-oss/database": "workspace:^",
 		"@md-oss/email": "workspace:^",
+		"@md-oss/observability": "workspace:^",
+		"@md-oss/object-storage": "workspace:^",
 		"@t3-oss/env-core": "catalog:",
 		"@trpc/server": "catalog:",
 		"better-auth": "catalog:",

@@ -31,7 +31,10 @@ import { db } from '@md-oss/db';
 import { user } from '@md-oss/db/schema/auth';
 import { eq } from '@md-oss/db';
 
-const rows = await db.select().from(user).where(eq(user.email, 'user@example.com'));
+const rows = await db
+	.select()
+	.from(user)
+	.where(eq(user.email, 'user@example.com'));
 ```
 
 ```typescript

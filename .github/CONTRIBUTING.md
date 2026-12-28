@@ -92,6 +92,7 @@ Follow [conventional commit format](https://gist.github.com/joshbuchea/6f47e86d2
 ```
 
 **Types:**
+
 - `feat`: A new feature
 - `fix`: A bug fix
 - `docs`: Documentation changes
@@ -103,6 +104,7 @@ Follow [conventional commit format](https://gist.github.com/joshbuchea/6f47e86d2
 **Scope:** Package name (e.g., `cli`, `utils`, `config`)
 
 **Examples:**
+
 ```
 feat(cli): add new command option
 fix(utils): correct edge case in helper function
@@ -197,19 +199,21 @@ Even though you're already signed in through the NPM cli (`npm login`).
 This probably means you're on WSL2, and you should take the following steps to remedy this:
 
 1. Install [`wslview`](https://manpages.ubuntu.com/manpages/noble/man1/wslview.1.html):
-  ```
-  sudo apt update
-  sudo apt install -y wslu
-  ```
+```
+sudo apt update
+sudo apt install -y wslu
+```
+
 2. Set the `BROWSER` environment for the current shell:
-  ```bash
-  export BROWSER=wslview
-  ```
+```bash
+export BROWSER=wslview
+```
+
 3. Persist it:
-  ```bash
-  echo 'export BROWSER=wslview' >> ~/.bashrc
-  source ~/.bashrc
-  ```
+```bash
+echo 'export BROWSER=wslview' >> ~/.bashrc
+source ~/.bashrc
+```
 
 ## Questions or Need Help?
 

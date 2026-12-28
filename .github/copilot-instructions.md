@@ -27,6 +27,14 @@ See [docker.mdx](../apps/web/content/docs/guides/docker/index.mdx) for full docu
 
 ---
 
+## Template documentation maintenance
+
+When changing the web app's documentation integration, keep `scripts/node/configure-template-docs.mjs`, `.github/.template-ignore`, and `scripts/bash/template/no-docs-home-layout.txt` in sync. The configuration script uses exact text replacements; update them when their source files change. Preserve a working docs-enabled app and remove all docs-specific routes, assets, metadata, configuration, and dependencies when docs are disabled.
+
+Keep `scripts/node/resolve-preserve-list.mjs` aligned with workspace and service dependencies; selecting docs must also preserve the web app. Update `tests/prepare-template-workflow.test.mjs` and run `node --test tests/prepare-template-workflow.test.mjs` for related changes.
+
+---
+
 ## Design System Component Pattern
 
 All components in `vendor/design-system` must follow the `classNames` + `slotProps` customization pattern. No legacy `props` nesting or manual destructuring is permitted.
@@ -77,16 +85,16 @@ resolveSlot<T extends object>(
 
 ```ts
 type MyComponentProps = {
-  className?: string;
-  classNames?: {
-    title?: string;
-    description?: string;
-  };
-  slotProps?: {
-    container?: WithAsComponent<React.HTMLAttributes<HTMLDivElement>>;
-    title?: WithAsComponent<React.HTMLAttributes<HTMLHeadingElement>>;
-    description?: WithAsComponent<React.HTMLAttributes<HTMLParagraphElement>>;
-  };
+	className?: string;
+	classNames?: {
+		title?: string;
+		description?: string;
+	};
+	slotProps?: {
+		container?: WithAsComponent<React.HTMLAttributes<HTMLDivElement>>;
+		title?: WithAsComponent<React.HTMLAttributes<HTMLHeadingElement>>;
+		description?: WithAsComponent<React.HTMLAttributes<HTMLParagraphElement>>;
+	};
 };
 ```
 

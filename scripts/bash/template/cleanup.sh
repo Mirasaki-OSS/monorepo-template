@@ -15,7 +15,17 @@ log_section "Cleaning up template files"
 
 # Read the .template-ignore entries line by line
 removed_count=0
+docs_section=false
 while IFS= read -r line || [[ -n "$line" ]]; do
+  if [[ "$line" == "# BEGIN OPTIONAL DOCUMENTATION" ]]; then
+    docs_section=true
+    continue
+  fi
+  if [[ "$line" == "# END OPTIONAL DOCUMENTATION" ]]; then
+    docs_section=false
+    continue
+  fi
+  [[ "$docs_section" == "true" && "${PRESERVE_DOCS:-false}" == "true" ]] && continue
   # Skip empty lines and comments
   [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
   
@@ -70,6 +80,29 @@ else
   log_info "No publish scripts found in workspace root package.json"
 fi
 
+# Drop the template test runner when no root-level tests remain.
+if ! find "$PROJECT_ROOT/tests" -maxdepth 1 -name '*.test.mjs' -type f -print -quit 2>/dev/null | grep -q .; then
+  node - "$PROJECT_ROOT/package.json" <<'NODE'
+const fs = require('node:fs');
+const path = process.argv[2];
+const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
+const testScript = pkg.scripts?.test;
+const templateRunner = 'tsx --test tests/*.test.mjs';
+const commands = testScript?.split(/\s*(?:&&|;)\s*/) ?? [];
+if (
+  (commands.length === 2 || commands.length === 3) &&
+  commands.filter((command) => command === templateRunner).length === 1 &&
+  commands.filter((command) => command === 'turbo run test').length === 1 &&
+  commands.every((command) => [templateRunner, 'turbo run test', 'exit'].includes(command))
+) {
+  pkg.scripts.test = 'turbo run test';
+  fs.writeFileSync(path, `${JSON.stringify(pkg, null, '\t')}\n`);
+} else if (testScript?.includes(templateRunner)) {
+  console.warn('Root test runner was not removed: unrecognized test script. Update package.json manually.');
+}
+NODE
+fi
+
 # Remove `- vendor/*` from `pnpm-workspace.yaml`
 PNPM_WORKSPACE_FILE="$PROJECT_ROOT/pnpm-workspace.yaml"
 if file_exists "$PNPM_WORKSPACE_FILE"; then
@@ -119,11 +152,15 @@ fi
 # Remove the template-only workflow instruction NOTE block from README.md
 if file_exists "$README_FILE"; then
   PREPARE_NOTE_LINE='> Open `Actions` -> `Prepare Template` -> `Run workflow`, then choose the apps, packages, and vendor libraries you want to preserve as local workspaces (packages). Anything not preserved will fall back to its current published package version when possible.'
+  PREPARE_DOCS_LINE='Select `preserve-docs` to retain the documentation site and its source metadata; this also preserves the web app and its dependencies. Selecting `apps-web` without `preserve-docs` retains the web app without the documentation integration. The `preserve-extra` input accepts workspaces that do not fit in the checkbox list.'
 
   if grep -Fq "$PREPARE_NOTE_LINE" "$README_FILE"; then
     log_section "Removing template workflow NOTE block from README.md"
-    awk -v note_line="$PREPARE_NOTE_LINE" '
+    awk -v note_line="$PREPARE_NOTE_LINE" -v docs_line="$PREPARE_DOCS_LINE" '
       {
+        if ($0 == docs_line) {
+          next
+        }
         if ($0 == "> [!NOTE]") {
           note_header = $0
           if ((getline next_line) > 0) {

@@ -10,7 +10,9 @@ import { createRelativeLink } from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
+import { AuthDocsPage } from '@/components/mdx/auth-api-reference';
 import { InlineTOC } from '@/components/mdx/inline-toc';
+import { getServerApiReference } from '@/components/mdx/server-api-data';
 import { Footer } from '@/layouts/docs/page/slots/footer';
 import { clientEnv } from '@/lib/client/env';
 import { gitConfig, githubUrl } from '@/lib/github';
@@ -28,8 +30,16 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   if (!resolvedPage) notFound();
 
   const page = resolvedPage.page;
+  const toc =
+    page.path === 'apps/server/api-reference.mdx'
+      ? [...(await getServerApiReference()).toc, ...page.data.toc]
+      : page.data.toc;
   const markdownUrl = getPageMarkdownUrl(page).url;
   const githubPath = `apps/web/content/docs/${page.path}`;
+  const PageLayout =
+    page.path === 'apps/server/auth-api-reference.mdx'
+      ? AuthDocsPage
+      : DocsPage;
 
   const MDX = page.data.body;
   const content = (
@@ -42,8 +52,8 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   );
 
   return (
-    <DocsPage
-      toc={page.data.toc}
+    <PageLayout
+      toc={toc}
       full={page.data.full}
       tableOfContent={{
         style: 'clerk',
@@ -73,10 +83,10 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         />
       </div>
       {page.data.renderInlineTOC ? (
-        <InlineTOC items={page.data.toc}>Table of Contents</InlineTOC>
+        <InlineTOC items={toc}>Table of Contents</InlineTOC>
       ) : null}
       <DocsBody>{content}</DocsBody>
-    </DocsPage>
+    </PageLayout>
   );
 }
 

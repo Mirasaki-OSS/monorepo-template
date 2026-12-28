@@ -1,10 +1,10 @@
 import type { ClientAuthContext } from '@md-oss/api/types';
+import { DangerZone } from '@md-oss/auth-ui/components/auth/delete-user/danger-zone';
 import {
   accessibleAreas,
   normalizeRoles,
   permissionsForRoles,
 } from '@md-oss/authz';
-import { DangerZone } from '@md-oss/design-system/components/auth/delete-user/danger-zone';
 import { Badge } from '@md-oss/design-system/components/ui/badge';
 import { Button } from '@md-oss/design-system/components/ui/button';
 import {
@@ -237,12 +237,7 @@ const WithConditionalCard = ({
 };
 
 export type UserFormVariant =
-  | 'flat'
-  | 'card'
-  | 'grouped'
-  | 'separated'
-  | 'grouped-separated'
-  | 'tabbed';
+  'flat' | 'card' | 'grouped' | 'separated' | 'grouped-separated' | 'tabbed';
 
 export type UserFormProps = {
   variant?: UserFormVariant;

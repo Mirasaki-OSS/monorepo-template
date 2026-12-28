@@ -3,6 +3,10 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
+@import "fumadocs-openapi/css/preset.css";
+
+@import "@md-oss/auth-ui/styles.css";
+@import "@md-oss/admin-ui/styles.css";
 
 @import "@md-oss/design-system/styles/globals.css";
 @import "@md-oss/design-system/styles/persistent-scroll-bar.css";

@@ -1,8 +1,10 @@
 ---
+
 title: "Usage Guide"
 description: "Complete guide for using @md-oss/migrations in production."
 renderInlineTOC: false
 ---
+
 ## Table of Contents
 
 1. [Architecture](#architecture)
@@ -87,13 +89,10 @@ export const registry = new MigrationRegistry<AppMigrationContext>({
 export const runner = new MigrationRunner(registry);
 
 // Auto-discover migrations from directory
-await registry.discoverFrom(
-  path.join(__dirname, './migrations'),
-  {
-    pattern: /\.migration\.(ts|js)$/,
-    recursive: true,
-  }
-);
+await registry.discoverFrom(path.join(__dirname, './migrations'), {
+  pattern: /\.migration\.(ts|js)$/,
+  recursive: true,
+});
 ```
 
 ## Creating Migrations
@@ -108,28 +107,28 @@ import type { AppMigrationContext } from './types';
 export const myMigration: Migration<AppMigrationContext> = {
   name: 'unique-migration-name',
   description: 'Human-readable description',
-  
+
   isCompleted: async (ctx) => {
     // Return true if migration already ran
   },
-  
+
   markComplete: async (ctx, result) => {
     // Save completion state
   },
-  
+
   markFailed: async (ctx, error) => {
     // Save failure state
   },
-  
+
   up: async (ctx) => {
     // Do the actual work
   },
-  
+
   // Optional
   down: async (ctx) => {
     // Undo the work
   },
-  
+
   // Optional
   validate: async (ctx) => {
     // Check prerequisites
@@ -247,7 +246,7 @@ import { prisma } from '@mirasaki/database/client';
 
 export const migrationsRouter = createTRPCRouter({
   list: protectedProcedure.query(async ({ ctx }) => {
-    const status = await runner.getStatus({ 
+    const status = await runner.getStatus({
       prisma,
       triggeredBy: ctx.session.user.id,
     });
@@ -255,10 +254,12 @@ export const migrationsRouter = createTRPCRouter({
   }),
 
   run: protectedProcedure
-    .input(z.object({
-      name: z.string(),
-      dryRun: z.boolean().default(false),
-    }))
+    .input(
+      z.object({
+        name: z.string(),
+        dryRun: z.boolean().default(false),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const result = await runner.run(input.name, {
         prisma,
@@ -269,9 +270,11 @@ export const migrationsRouter = createTRPCRouter({
     }),
 
   runPending: protectedProcedure
-    .input(z.object({
-      dryRun: z.boolean().default(false),
-    }))
+    .input(
+      z.object({
+        dryRun: z.boolean().default(false),
+      })
+    )
     .mutation(async ({ input, ctx }) => {
       const results = await runner.runPending({
         prisma,
@@ -303,11 +306,11 @@ import { prisma } from '@mirasaki/database/client';
 async function startServer() {
   // Run pending migrations before starting
   console.log('Running pending migrations...');
-  
+
   try {
     await runner.runPending(
       { prisma },
-      { 
+      {
         skipCompleted: true,
         continueOnError: false,
       }
@@ -360,7 +363,7 @@ async function main() {
     case 'list':
       const names = registry.getNames();
       console.log('Available migrations:');
-      names.forEach(name => console.log(`  - ${name}`));
+      names.forEach((name) => console.log(`  - ${name}`));
       break;
 
     default:
@@ -410,16 +413,16 @@ const app = express();
 app.post('/api/migrations/run', async (req, res) => {
   try {
     const { name, dryRun } = req.body;
-    
+
     const result = await runner.run(name, {
       prisma,
       dryRun: dryRun || false,
     });
-    
+
     res.json(result);
   } catch (error) {
-    res.status(500).json({ 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    res.status(500).json({
+      error: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 });
@@ -475,14 +478,14 @@ import { MigrationProgress } from '@md-oss/migrations';
 up: async (ctx) => {
   const items = await fetchItems();
   const progress = new MigrationProgress(ctx.logger, items.length);
-  
+
   for (const item of items) {
     await processItem(item);
     progress.increment();
   }
-  
+
   progress.complete();
-}
+};
 ```
 
 ### 3. Handle Errors Gracefully
@@ -490,7 +493,7 @@ up: async (ctx) => {
 ```typescript
 up: async (ctx) => {
   const errors = [];
-  
+
   for (const item of items) {
     try {
       await processItem(item);
@@ -499,11 +502,11 @@ up: async (ctx) => {
       errors.push({ item, error });
     }
   }
-  
+
   if (errors.length > items.length * 0.1) {
     throw new Error(`Too many failures: ${errors.length}/${items.length}`);
   }
-}
+};
 ```
 
 ### 4. Add Validation
@@ -511,13 +514,13 @@ up: async (ctx) => {
 ```typescript
 validate: async (ctx) => {
   const warnings = [];
-  
+
   // Check data size
   const count = await ctx.prisma.user.count();
   if (count > 10000) {
     warnings.push('Large dataset - this will take time');
   }
-  
+
   // Check prerequisites
   if (!process.env.LEGACY_DB_URL) {
     return {
@@ -525,23 +528,23 @@ validate: async (ctx) => {
       message: 'LEGACY_DB_URL environment variable not set',
     };
   }
-  
+
   return { valid: true, warnings };
-}
+};
 ```
 
 ### 5. Use Descriptive Names
 
 ```typescript
 // Good
-'2024-12-19-import-legacy-users'
-'2025-01-15-migrate-tenant-env-to-database'
-'2025-02-01-cleanup-orphaned-files'
+'2024-12-19-import-legacy-users';
+'2025-01-15-migrate-tenant-env-to-database';
+'2025-02-01-cleanup-orphaned-files';
 
 // Bad
-'migration1'
-'fix-data'
-'temp'
+'migration1';
+'fix-data';
+'temp';
 ```
 
 ### 6. Add Timeouts for Long Operations
@@ -605,13 +608,10 @@ await runner.run('my-migration', { prisma }); // No timeout
 Check the file pattern and path:
 
 ```typescript
-await registry.discoverFrom(
-  path.resolve(__dirname, './migrations'),
-  {
-    pattern: /\.migration\.(ts|js)$/,
-    recursive: true,
-  }
-);
+await registry.discoverFrom(path.resolve(__dirname, './migrations'), {
+  pattern: /\.migration\.(ts|js)$/,
+  recursive: true,
+});
 ```
 
 Enable debug logging:

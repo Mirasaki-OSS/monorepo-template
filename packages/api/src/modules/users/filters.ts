@@ -2,31 +2,11 @@ import { authzRoles, hasPermission, rolePermissions } from '@md-oss/authz';
 import { and, eq, or, sql } from '@md-oss/db';
 import { account, passkey, session, user } from '@md-oss/db/schema';
 import {
-	type AdvancedFilterFieldConfig,
-	buildAdvancedFilterClauseFromRegistry,
-	buildAdvancedFilterClauses,
-	createAdvancedFilterSchemas,
-} from '../../lib/advanced-filters';
+	buildFilterClauseFromRegistry,
+	buildFilterClauses,
+	type FilterFieldConfig,
+} from '../../lib/filters';
 import type { ListUsersInput } from './schema';
-
-const advancedFilterSchemas = createAdvancedFilterSchemas({
-	ids: [
-		'query',
-		'email',
-		'id',
-		'roles',
-		'permissions',
-		'authMethods',
-		'lastSeenAt',
-		'createdAt',
-		'status',
-	] as const,
-});
-
-export const userAdvancedFilterIdSchema = advancedFilterSchemas.idSchema;
-export const userAdvancedFilterItemSchema = advancedFilterSchemas.itemSchema;
-export const userAdvancedFilterJoinOperatorSchema =
-	advancedFilterSchemas.joinOperatorSchema;
 
 function normalizeAuthMethod(method: string) {
 	return method.trim().toLowerCase();
@@ -182,9 +162,9 @@ export function getAuthMethodsSortRankExpression() {
 	)`;
 }
 
-const userAdvancedFilterFieldConfig: Record<
+const userFilterFieldConfig: Record<
 	ListUsersInput['filters'][number]['id'],
-	AdvancedFilterFieldConfig
+	FilterFieldConfig
 > = {
 	query: {
 		kind: 'compositeText',
@@ -243,22 +223,13 @@ const userAdvancedFilterFieldConfig: Record<
 	},
 };
 
-function getAdvancedUserFilterClause(
-	filter: ListUsersInput['filters'][number]
-) {
-	return buildAdvancedFilterClauseFromRegistry(
-		filter,
-		userAdvancedFilterFieldConfig
-	);
+function getUserFilterClause(filter: ListUsersInput['filters'][number]) {
+	return buildFilterClauseFromRegistry(filter, userFilterFieldConfig);
 }
 
 export function getListUserFilters(
 	filters: ListUsersInput['filters'],
 	joinOperator: ListUsersInput['joinOperator']
 ) {
-	return buildAdvancedFilterClauses(
-		filters,
-		joinOperator,
-		getAdvancedUserFilterClause
-	);
+	return buildFilterClauses(filters, joinOperator, getUserFilterClause);
 }

@@ -78,8 +78,7 @@ export type ClientConfig = {
 export type IdentityResponseTypeTransformer = 'identity';
 export type JsonResponseTypeTransformer = 'json';
 export type ResponseTypeTransformer =
-	| IdentityResponseTypeTransformer
-	| JsonResponseTypeTransformer;
+	IdentityResponseTypeTransformer | JsonResponseTypeTransformer;
 
 export type ApplyResponseTypeTransformer<
 	TTransformer extends ResponseTypeTransformer,

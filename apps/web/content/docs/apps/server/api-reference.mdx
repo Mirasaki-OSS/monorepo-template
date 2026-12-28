@@ -1,0 +1,17 @@
+---
+title: "Server API Reference"
+description: "OpenAPI reference for the HTTP endpoints exposed by the server."
+renderInlineTOC: false
+---
+import { ServerApiReference } from '@/components/mdx/server-api-reference';
+
+Authentication endpoints are documented separately in the
+[Authentication API Reference](https://github.com/Mirasaki-OSS/monorepo-template/blob/feat/auth-ui/apps/server/docs/auth-api-reference).
+
+<ServerApiReference />
+
+## Typed tRPC API
+
+The server also exposes the typed tRPC API at `/api/v1/trpc`. Its procedure
+types are defined by `AppRouter` in [`@md-oss/api`](/docs/packages/api). This
+transport is not represented as REST operations in the OpenAPI reference above.

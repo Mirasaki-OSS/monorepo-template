@@ -1,6 +1,8 @@
+import { DataTableColumnHeader } from '@md-oss/admin-ui/components/data-table/data-table-column-header';
+import { columnMeta } from '@md-oss/admin-ui/lib/data-table';
+import type { ColumnDef, ColumnMeta } from '@md-oss/admin-ui/types/data-table';
 import type { UserView } from '@md-oss/api/types';
-import { UserAvatar } from '@md-oss/design-system/components/auth/user/user-avatar';
-import { DataTableColumnHeader } from '@md-oss/design-system/components/data-table/data-table-column-header';
+import { UserAvatar } from '@md-oss/auth-ui/components/auth/user/user-avatar';
 import { Badge } from '@md-oss/design-system/components/ui/badge';
 import { Button } from '@md-oss/design-system/components/ui/button';
 import { Checkbox } from '@md-oss/design-system/components/ui/checkbox';
@@ -13,10 +15,6 @@ import {
 } from '@md-oss/design-system/components/ui/dropdown-menu';
 import { CopyButton } from '@md-oss/design-system/components/ui/extended/copy-button';
 import { RelativeTimeCard } from '@md-oss/design-system/components/ui/relative-time-card';
-import type {
-  ColumnDef,
-  ColumnMeta,
-} from '@md-oss/design-system/types/data-table';
 import {
   CheckCircle,
   MoreHorizontal,
@@ -24,7 +22,6 @@ import {
   Verified,
   XCircle,
 } from 'lucide-react';
-import { columnMeta } from '@/app/admin/components/data-table';
 import {
   formatAuthMethodLabel,
   formatPermissionLabel,

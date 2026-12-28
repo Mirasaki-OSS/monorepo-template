@@ -165,7 +165,7 @@
 		"@types/debug": "catalog:",
 		"cache-manager": "catalog:",
 		"debug": "catalog:",
-		"keyv": "catalog:",
+		"keyv": "catalog:keyv-v5",
 		"lru-cache": "catalog:",
 		"redis": "catalog:",
 		"zod": "catalog:"

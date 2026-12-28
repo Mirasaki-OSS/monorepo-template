@@ -25,6 +25,14 @@ pnpm --filter @md-oss/web lint
 
 By default the development server runs on `http://localhost:3000`.
 
+The global error page reports errors through `reportFrontendError` in
+`src/lib/client/report-error.ts`. It sends the error name, message, stack and
+optional Next.js digest to `NEXT_PUBLIC_API_URL`, without credentials, and
+logs reporting failures to the console. The same error object is reported at
+most once per page load. Error messages and stacks may contain sensitive
+information; see the [server documentation](../server/README.md#frontend-error-reporting)
+for limits, operational requirements and privacy considerations.
+
 ## Docs Pipeline
 
 The web app uses Fumadocs with `content/docs` as the source directory.
