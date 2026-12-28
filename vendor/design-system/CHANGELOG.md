@@ -1,5 +1,22 @@
 # @md-oss/design-system
 
+## 1.0.0
+
+### Major Changes
+
+- 3842b05: Move authentication components, plugins, and email templates to `@md-oss/auth-ui`, and data table components and utilities to `@md-oss/admin-ui`.
+
+### Minor Changes
+
+- 7188d0b: auth/admin ui update
+- 1998049: bump dependencies
+
+### Patch Changes
+
+- Updated dependencies [7188d0b]
+- Updated dependencies [1998049]
+  - @md-oss/common@1.0.0
+
 ## 0.10.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @md-oss/migrations
 
+## 1.0.0
+
+### Minor Changes
+
+- 7188d0b: auth/admin ui update
+- 1998049: bump dependencies
+
 ## 0.10.0
 
 ### Minor Changes
