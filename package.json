@@ -40,7 +40,9 @@
 		"up:minor": "pnpm-update-catalogs --catalogs default && pnpm up -r && pnpm script:fdm",
 		"up:major": "pnpm-update-catalogs --latest --catalogs default && pnpm up -r --latest '!keyv' && pnpm up -r keyv && pnpm script:fdm",
 		"publish:version": "changeset version",
-		"publish:ci": "pnpm run checks:ci && pnpm run build --filter={./vendor/*} && pnpm run typecheck --filter={./vendor/*} && changeset publish",
+		"publish:prepare": "pnpm run checks:ci && pnpm run build --filter={./vendor/*} && pnpm run typecheck --filter={./vendor/*}",
+		"publish:ci": "pnpm run publish:prepare && changeset publish",
+		"publish:github": "pnpm run publish:prepare && pnpm -r --filter './vendor/*' exec npm pkg set publishConfig.registry=https://npm.pkg.github.com/ && changeset publish",
 		"publish:dryrun": "pnpm -r publish --access public --report-summary --dry-run --no-git-checks",
 		"script:fdm": "pnpm dedupe && pnpm exec md-oss-find-dependency-mismatches",
 		"script:sl": "tsx ./scripts/node/sync-licenses.ts"
