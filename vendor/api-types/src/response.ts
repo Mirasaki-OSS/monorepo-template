@@ -53,9 +53,7 @@ const resolveResponseSchema = (
 };
 
 type SignedAccessError =
-	| 'MISSING_SIGNATURE'
-	| 'INVALID_SIGNATURE'
-	| 'EXPIRED_SIGNATURE';
+	'MISSING_SIGNATURE' | 'INVALID_SIGNATURE' | 'EXPIRED_SIGNATURE';
 
 type SendTypedResponseOptions<
 	Registry extends RouteRegistry,

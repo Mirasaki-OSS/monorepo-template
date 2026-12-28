@@ -33,10 +33,7 @@ import { SecuritySettings } from './security/security-settings';
 import { SessionsSettings } from './sessions/sessions-settings';
 
 type ExtendedSettingsView =
-	| SettingsView
-	| 'sessions'
-	| 'linkedAccounts'
-	| 'apiKeys';
+	SettingsView | 'sessions' | 'linkedAccounts' | 'apiKeys';
 
 export type SettingsIcons = Record<ExtendedSettingsView, LucideIcon>;
 

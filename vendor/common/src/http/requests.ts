@@ -8,9 +8,7 @@ export interface ParamsFlatDictionary {
 	[key: string | number]: string;
 }
 export type Params =
-	| Record<string, string | string[]>
-	| ParamsDictionary
-	| ParamsFlatDictionary;
+	Record<string, string | string[]> | ParamsDictionary | ParamsFlatDictionary;
 
 export interface MinimalRequest {
 	method: string;

@@ -43,9 +43,7 @@ type SchemaJSONFieldOptions = {
 };
 
 type SchemaFieldFormOptions =
-	| SchemaTextFieldOptions
-	| SchemaTemporalFieldOptions
-	| SchemaJSONFieldOptions;
+	SchemaTextFieldOptions | SchemaTemporalFieldOptions | SchemaJSONFieldOptions;
 
 const normalizePositiveInteger = (value: unknown): number | undefined => {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {

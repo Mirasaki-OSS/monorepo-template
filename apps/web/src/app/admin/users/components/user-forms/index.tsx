@@ -237,12 +237,7 @@ const WithConditionalCard = ({
 };
 
 export type UserFormVariant =
-  | 'flat'
-  | 'card'
-  | 'grouped'
-  | 'separated'
-  | 'grouped-separated'
-  | 'tabbed';
+  'flat' | 'card' | 'grouped' | 'separated' | 'grouped-separated' | 'tabbed';
 
 export type UserFormProps = {
   variant?: UserFormVariant;

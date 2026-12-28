@@ -11,12 +11,7 @@ export const levels = pinoLevels;
 export type LogLevel = 'trace' | 'debug' | 'info' | 'warn' | 'error';
 
 export type LegacyLogLevel =
-	| 'error'
-	| 'warn'
-	| 'info'
-	| 'verbose'
-	| 'debug'
-	| 'silly';
+	'error' | 'warn' | 'info' | 'verbose' | 'debug' | 'silly';
 
 export type LogTransport = 'console' | 'file' | 'both';
 

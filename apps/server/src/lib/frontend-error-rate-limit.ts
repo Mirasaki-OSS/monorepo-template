@@ -18,9 +18,7 @@ return 1
 `;
 
 export type FrontendErrorRateLimitResult =
-	| 'allowed'
-	| 'limited'
-	| 'unavailable';
+	'allowed' | 'limited' | 'unavailable';
 
 export async function checkFrontendErrorRateLimit(
 	context: Context

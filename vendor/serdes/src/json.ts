@@ -1,8 +1,6 @@
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValueLike =
-	| JsonPrimitive
-	| { [key: string]: JsonValueLike }
-	| JsonValueLike[];
+	JsonPrimitive | { [key: string]: JsonValueLike } | JsonValueLike[];
 
 /**
  * Converts runtime javascript types into JSON-safe transport types.

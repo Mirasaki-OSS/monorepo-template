@@ -32,9 +32,7 @@ import { UserView } from './user-view';
 
 /** Auth states a `UserButton` link can be visible in. */
 export type UserButtonLinkVisibility =
-	| 'authenticated'
-	| 'unauthenticated'
-	| 'always';
+	'authenticated' | 'unauthenticated' | 'always';
 
 /** A simple link entry rendered as a `DropdownMenuItem` in the `UserButton` menu. */
 export type UserButtonLink = {

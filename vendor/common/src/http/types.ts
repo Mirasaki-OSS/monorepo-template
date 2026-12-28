@@ -1,7 +1,5 @@
 export type HeadersInit =
-	| Record<string, string>
-	| Array<[string, string]>
-	| Headers;
+	Record<string, string> | Array<[string, string]> | Headers;
 
 export type HTTPResponseFields = {
 	/** The HTTP status code of the response. */

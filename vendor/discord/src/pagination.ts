@@ -13,8 +13,7 @@ import {
 import type Client from './client';
 
 type PageContentComponentsType =
-	| 'before-pagination-controls'
-	| 'after-pagination-controls';
+	'before-pagination-controls' | 'after-pagination-controls';
 
 type InteractionPaginationOptions = {
 	/**
