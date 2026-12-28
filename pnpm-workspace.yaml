@@ -134,9 +134,6 @@ catalogs:
 
 enablePrePostScripts: true
 
-ignoredBuiltDependencies:
-  - core-js-pure
-
 injectWorkspacePackages: false
 
 overrides:
@@ -157,9 +154,8 @@ minimumReleaseAgeExclude:
   - shell-quote@1.12.1
   - systeminformation@5.33.44
 
-onlyBuiltDependencies:
-  - cbor-extract
-  - esbuild
-  - lefthook
-  - pnpm-update-catalogs
-  - sharp
+allowBuilds:
+  cbor-extract: true
+  esbuild: true
+  lefthook: true
+  pnpm-update-catalogs: true
