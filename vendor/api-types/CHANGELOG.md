@@ -1,5 +1,15 @@
 # @md-oss/api-types
 
+## 1.0.1
+
+### Patch Changes
+
+- 0c6c56f: force release a new version to verify verified publisher
+- Updated dependencies [0c6c56f]
+  - @md-oss/common@1.0.1
+  - @md-oss/http-client@1.0.1
+  - @md-oss/serdes@1.0.1
+
 ## 1.0.0
 
 ### Minor Changes
