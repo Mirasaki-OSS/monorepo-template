@@ -74,6 +74,7 @@ function prepareFixture(
 			...tracked,
 			'scripts/node/configure-template-docs.mjs',
 			'scripts/node/configure-template-cms.mjs',
+			'scripts/bash/template/prune-catalog.mjs',
 			'scripts/bash/template/no-docs-home-layout.txt',
 			'apps/cms/README.md',
 			'apps/cms/src/collections/users.ts',
@@ -116,7 +117,17 @@ function prepareFixture(
 		mkdirSync(bin);
 		for (const command of ['pnpm', 'npx']) {
 			const stub = join(bin, command);
-			writeFileSync(stub, '#!/bin/sh\nexit 0\n');
+			writeFileSync(
+				stub,
+				command === 'pnpm'
+					? `#!/bin/sh
+grep -q '"@payloadcms/richtext-lexical":' pnpm-workspace.yaml || { echo "CMS catalog pruned before pnpm $1" >&2; exit 1; }
+grep -q 'fumadocs-ui:' pnpm-workspace.yaml || { echo "docs catalog pruned before pnpm $1" >&2; exit 1; }
+printf '%s\\n' "$1" >> pnpm-calls
+exit 0
+`
+					: '#!/bin/sh\nexit 0\n'
+			);
 			chmodSync(stub, 0o755);
 		}
 		const unrelatedRoute = join(
@@ -139,6 +150,10 @@ function prepareFixture(
 			},
 			stdio: 'pipe',
 		});
+		assert.deepEqual(
+			readFileSync(join(directory, 'pnpm-calls'), 'utf8').trim().split('\n'),
+			['remove', 'install']
+		);
 		verify(directory);
 	} finally {
 		rmSync(directory, { recursive: true, force: true });
@@ -173,6 +188,9 @@ function cleanupTestScript(testScript, retainRootTest = false) {
 		for (const file of [
 			'prepare-template-workflow.test.mjs',
 			'workspace-packages.test.mjs',
+			'changesets-version.test.mjs',
+			'release-lockfile.test.mjs',
+			'release-registry.test.mjs',
 		]) {
 			writeFileSync(join(directory, 'tests', file), '');
 		}
@@ -203,6 +221,7 @@ describe('prepare-template workflow', () => {
 			'turbo run test; tsx --test tests/*.test.mjs',
 			'tsx --test tests/*.test.mjs && turbo run test',
 			'tsx --test tests/*.test.mjs && exit && turbo run test',
+			'tsx --test tests/prepare-template-workflow.test.mjs tests/workspace-packages.test.mjs && turbo run test',
 		]) {
 			assert.equal(cleanupTestScript(script), 'turbo run test');
 		}
@@ -285,6 +304,12 @@ describe('prepare-template workflow', () => {
 					),
 					/\/blog/
 				);
+				const workspace = readFileSync(
+					join(directory, 'pnpm-workspace.yaml'),
+					'utf8'
+				);
+				assert.match(workspace, /@payloadcms\/richtext-lexical/);
+				if (docs) assert.match(workspace, /fumadocs-ui/);
 			});
 		}
 	});
@@ -327,6 +352,22 @@ describe('prepare-template workflow', () => {
 		}
 	});
 
+	it('keeps catalogs available to pnpm when preparing the reported selection', () => {
+		prepareFixture(
+			'apps/server,apps/web,packages/api,packages/auth,packages/authz,packages/db,packages/email,packages/utils,vendor/config',
+			false,
+			(directory) => {
+				const workspace = readFileSync(
+					join(directory, 'pnpm-workspace.yaml'),
+					'utf8'
+				);
+				assert.doesNotMatch(workspace, /@payloadcms|fumadocs/);
+				assert.ok(existsSync(join(directory, 'apps/server')));
+				assert.ok(existsSync(join(directory, 'apps/web')));
+			}
+		);
+	});
+
 	it('removes documentation integration when preserving web without docs', () => {
 		prepareFixture('apps/web', false, (directory) => {
 			for (const path of [
@@ -347,6 +388,9 @@ describe('prepare-template workflow', () => {
 				'docs',
 				'tests/prepare-template-workflow.test.mjs',
 				'tests/workspace-packages.test.mjs',
+				'tests/changesets-version.test.mjs',
+				'tests/release-lockfile.test.mjs',
+				'tests/release-registry.test.mjs',
 			]) {
 				assert.equal(existsSync(join(directory, path)), false, path);
 			}
@@ -529,7 +573,13 @@ describe('prepare-template workflow', () => {
 					if (includeVendorDeps) {
 						assert.equal(server.dependencies['@example/cache'], 'workspace:^');
 					} else {
-						assert.equal(server.dependencies['@md-oss/cache'], '^0.10.0');
+						const cache = JSON.parse(
+							readFileSync(join(root, 'vendor/cache/package.json'), 'utf8')
+						);
+						assert.equal(
+							server.dependencies['@md-oss/cache'],
+							`^${cache.version}`
+						);
 						assert.match(
 							readFileSync(
 								join(directory, 'apps/server/src/lib/redis.ts'),

@@ -1,11 +1,5 @@
 #!/usr/bin/env node
-import {
-	existsSync,
-	readdirSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.argv[2];
@@ -78,42 +72,3 @@ turbo.globalPassThroughEnv = turbo.globalPassThroughEnv.filter(
 		].includes(name)
 );
 writeFileSync(turboPath, `${JSON.stringify(turbo, null, '\t')}\n`);
-
-const used = new Set();
-for (const directory of ['apps', 'packages', 'vendor']) {
-	const section = join(root, directory);
-	if (!existsSync(section)) continue;
-	for (const entry of readdirSync(section, { withFileTypes: true })) {
-		const path = join(section, entry.name, 'package.json');
-		if (!entry.isDirectory() || !existsSync(path)) continue;
-		const manifest = JSON.parse(readFileSync(path, 'utf8'));
-		for (const field of [
-			'dependencies',
-			'devDependencies',
-			'peerDependencies',
-			'optionalDependencies',
-		]) {
-			for (const name of Object.keys(manifest[field] ?? {})) used.add(name);
-		}
-	}
-}
-const unused = [
-	'@payloadcms/db-postgres',
-	'@payloadcms/next',
-	'@payloadcms/richtext-lexical',
-	'graphql',
-	'payload',
-].filter((name) => !used.has(name));
-const workspacePath = join(root, 'pnpm-workspace.yaml');
-const workspace = readFileSync(workspacePath, 'utf8')
-	.split('\n')
-	.filter(
-		(line) =>
-			!unused.some((name) =>
-				[`  ${name}:`, `  "${name}":`, `  '${name}':`].some((prefix) =>
-					line.startsWith(prefix)
-				)
-			)
-	)
-	.join('\n');
-writeFileSync(workspacePath, workspace);
