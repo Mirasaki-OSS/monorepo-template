@@ -59,16 +59,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         style: 'clerk',
       }}
       footer={{
-        enabled: true,
-        component: (
-          <Footer lastModified={page.data.lastModified}>
-            <div className="flex flex-col items-center gap-4 mt-2">
-              <p className="text-sm text-muted-foreground">
-                {`© ${new Date().getFullYear()} ${clientEnv.NEXT_PUBLIC_COPYRIGHT_HOLDER}. All rights reserved.`}
-              </p>
-            </div>
-          </Footer>
-        ),
+        enabled: false,
       }}
     >
       <DocsTitle>{page.data.title}</DocsTitle>
@@ -86,6 +77,13 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <InlineTOC items={toc}>Table of Contents</InlineTOC>
       ) : null}
       <DocsBody>{content}</DocsBody>
+      <Footer lastModified={page.data.lastModified}>
+        <div className="flex flex-col items-center gap-4 mt-2">
+          <p className="text-sm text-muted-foreground">
+            {`© ${new Date().getFullYear()} ${clientEnv.NEXT_PUBLIC_COPYRIGHT_HOLDER}. All rights reserved.`}
+          </p>
+        </div>
+      </Footer>
     </PageLayout>
   );
 }

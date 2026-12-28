@@ -11,7 +11,7 @@ renderInlineTOC: false
 - [Routes](#routes)
 - [Structure](#structure)
 
-**📖 For Cloudflare proxy configuration, see [docs/cloudflare-proxies.md](https://github.com/Mirasaki-OSS/monorepo-template/blob/feat/auth-ui/apps/server/docs/cloudflare-proxies.md)**
+**📖 For Cloudflare proxy configuration, see [docs/cloudflare-proxies.md](https://github.com/Mirasaki-OSS/monorepo-template/blob/mirasaki/apps/server/docs/cloudflare-proxies.md)**
 
 ## Overview
 
@@ -135,5 +135,5 @@ and skips if `redis-server` is not installed.
 The server mounts the avatar storage controller at `/api/v1/storage`. It uses
 `NEXT_PUBLIC_API_URL` for public URLs, `CORS_ORIGIN` for write-origin checks,
 and the authenticated session for ownership. See
-[`@md-oss/object-storage`](https://github.com/Mirasaki-OSS/monorepo-template/blob/feat/auth-ui/vendor/object-storage/README.md) for storage
+[`@md-oss/object-storage`](https://github.com/Mirasaki-OSS/monorepo-template/blob/mirasaki/vendor/object-storage/README.md) for storage
 persistence, upload limits, access controls, and deployment requirements.

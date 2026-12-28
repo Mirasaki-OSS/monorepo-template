@@ -4,102 +4,103 @@ packages:
   - vendor/*
 
 catalog:
-  "@base-ui/react": ^1.9.0
-  "@better-auth-ui/core": ^1.7.34
-  "@better-auth-ui/react": ^1.7.34
-  "@better-auth/api-key": ^1.7.29
-  "@better-auth/core": ^1.7.29
-  "@better-auth/passkey": ^1.7.29
-  "@better-auth/utils": 0.5.1
+  "@base-ui/react": ^1.10.0
+  "@better-auth-ui/core": ^1.7.37
+  "@better-auth-ui/react": ^1.7.37
+  "@better-auth/api-key": ^1.7.32
+  "@better-auth/core": ^1.7.32
+  "@better-auth/passkey": ^1.7.32
+  "@better-auth/utils": 0.5.3
   "@biomejs/biome": ^2.6.12
   "@casl/ability": ^7.1.4
-  "@changesets/cli": ^3.1.0
+  "@changesets/cli": ^3.2.0
   "@dnd-kit/core": ^6.3.1
   "@dnd-kit/modifiers": ^9.0.0
   "@dnd-kit/sortable": ^10.0.0
   "@dnd-kit/utilities": ^3.2.2
   "@faker-js/faker": ^10.6.0
   "@fuma-translate/react": ^1.0.2
-  "@fumadocs/cli": ^1.9.4
-  "@hono/node-server": ^2.1.11
-  "@hono/trpc-server": ^0.4.2
-  "@hookform/resolvers": ^7.0.10
-  "@marsidev/react-turnstile": ^1.6.4
+  "@fumadocs/cli": ^1.11.1
+  "@hono/node-server": ^2.2.0
+  "@hono/trpc-server": ^0.4.4
+  "@hookform/resolvers": ^7.0.37
+  "@marsidev/react-turnstile": ^1.7.0
   "@msgpack/msgpack": ^3.1.3
-  "@next/third-parties": ^16.5.0
-  "@payloadcms/db-postgres": 3.96.0
-  "@payloadcms/next": 3.96.0
-  "@payloadcms/richtext-lexical": 3.96.0
-  "@radix-ui/react-slot": ^1.5.0
+  "@next/third-parties": ^16.5.3
+  "@payloadcms/db-postgres": 3.97.0
+  "@payloadcms/next": 3.97.0
+  "@payloadcms/richtext-lexical": 3.97.0
+  "@radix-ui/react-slot": ^1.5.6
   "@t3-oss/env-core": ^0.13.11
   "@t3-oss/env-nextjs": ^0.13.11
   "@tailwindcss/postcss": ^4.3.5
   "@tailwindcss/typography": ^0.5.20
-  "@tanstack/react-pacer": ^0.24.1
-  "@tanstack/react-query": ^5.108.4
-  "@tanstack/react-table": ^9.3.1
-  "@trpc/client": ^11.36.1
-  "@trpc/server": ^11.36.1
-  "@trpc/tanstack-react-query": ^11.36.1
-  "@turbo/gen": ^2.11.13
+  "@tanstack/react-pacer": ^0.25.0
+  "@tanstack/react-query": ^5.109.0
+  "@tanstack/react-table": ^9.3.8
+  "@trpc/client": ^11.37.2
+  "@trpc/server": ^11.37.2
+  "@trpc/tanstack-react-query": ^11.37.2
+  "@turbo/gen": ^2.11.17
   "@types/debug": ^4.1.13
   "@types/mdx": ^2.0.14
-  "@types/node": ^26.6.11
+  "@types/node": ^26.6.12
   "@types/pg": ^8.23.1
   "@types/qs": ^6.15.1
-  "@types/react": ^19.3.3
+  "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
   "@types/react-syntax-highlighter": ^15.5.13
   "@types/valid-url": ^1.0.7
   "@typescript/typescript6": ^6.0.2
   "@vercel/analytics": ^2.0.1
   async-mutex: ^0.5.0
-  better-auth: ^1.7.29
+  better-auth: ^1.7.32
   bowser: ^2.15.1
-  cache-manager: ^7.2.9
-  cbor-x: ^1.6.9
+  cache-manager: ^7.2.12
+  cbor-x: ^1.6.12
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   cmdk: ^1.1.1
   date-fns: ^4.4.0
   debug: ^4.4.3
-  discord.js: ^14.28.1
+  discord.js: ^14.29.0
   drizzle-kit: ^1.0.0-rc.6
   drizzle-orm: ^1.0.0-rc.6
   embla-carousel-react: ^8.6.0
-  fumadocs-core: 16.19.9
-  fumadocs-mdx: 15.6.5
-  fumadocs-openapi: ^12.6.11
-  fumadocs-ui: 16.19.9
-  glob: ^15.0.0
-  graphql: ^16.8.1
-  hono: ^4.13.23
+  fumadocs-core: 17.0.7
+  fumadocs-mdx: 16.1.7
+  fumadocs-openapi: ^13.0.3
+  fumadocs-ui: 17.0.7
+  glob: ^15.0.17
+  graphql: ^17.1.0
+  hono: ^5.0.6
   input-otp: ^1.5.0
-  katex: ^0.19.1
-  lefthook: ^2.2.4
-  lru-cache: ^11.5.4
-  lucide-react: ^1.87.0
+  katex: ^0.19.4
+  keyv: ^5.6.0
+  lefthook: ^2.3.3
+  lru-cache: ^11.6.8
+  lucide-react: ^1.96.0
   madge: ^8.0.0
-  mermaid: ^12.4.1
-  motion: ^14.14.0
+  mermaid: ^13.0.0
+  motion: ^15.0.3
   nanoid: ^6.0.2
-  next: ^16.5.0
+  next: ^16.5.3
   next-themes: ^0.4.6
   nuqs: ^2.10.3
+  payload: 3.97.0
   pg: ^8.23.1
-  payload: 3.96.0
   pino: ^10.4.0
   pkgroll: ^2.29.1
   pnpm-update-catalogs: ^1.0.4
-  postcss: ^8.5.34
-  qs: ^6.17.1
-  radix-ui: ^1.8.1
+  postcss: ^8.5.35
+  qs: ^6.17.2
+  radix-ui: ^1.10.1
   react: ^19.3.1
-  react-day-picker: ^10.0.2
+  react-day-picker: ^10.0.3
   react-dom: ^19.3.1
-  react-email: ^6.11.18
-  react-hook-form: ^7.92.0
-  react-resizable-panels: ^4.27.0
+  react-email: ^6.11.23
+  react-hook-form: ^7.94.0
+  react-resizable-panels: ^4.28.1
   react-syntax-highlighter: ^16.1.2
   recharts: 3.11.3
   redis: ^6.4.0
@@ -108,31 +109,28 @@ catalog:
   remark-gfm: ^4.0.1
   remark-github-blockquote-alert: ^2.1.1
   remark-math: ^6.0.0
-  resend: ^6.41.0
-  shadcn: ^4.24.0
+  resend: ^6.51.2
+  shadcn: ^4.24.1
   sharp: ^0.35.6
   smol-toml: ^1.9.1
   sonner: ^2.0.8
   superjson: ^2.2.7
   tailwind-merge: ^3.7.3
   tailwindcss: ^4.3.5
-  tsx: ^4.23.15
-  turbo: ^2.11.13
-  tw-animate-css: ^1.4.0
-  typescript: ^7.0.2
+  tsx: ^4.23.16
+  turbo: ^2.11.17
+  tw-animate-css: ^1.5.0
+  typescript: ^7.1.2
   uuid: ^14.0.3
   valid-url: ^1.0.9
   vaul: ^1.1.2
   yaml: ^2.9.1
   zod: ^4.6.7
-  zustand: ^5.1.0
+  zustand: ^5.1.1
 
 catalogs:
-  # cache-manager 7 requires Keyv 5; keep this catalog on compatible updates.
   keyv-v5:
     keyv: ^5.6.0
-
-catalogMode: strict
 
 enablePrePostScripts: true
 

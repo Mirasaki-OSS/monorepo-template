@@ -439,6 +439,12 @@ describe('prepare-template workflow', () => {
 			const webManifest = JSON.parse(
 				readFileSync(join(directory, 'apps/web/package.json'))
 			);
+			assert.ok(!webManifest.scripts.postinstall);
+			assert.doesNotMatch(webManifest.scripts.typecheck, /fumadocs-mdx/);
+			assert.match(
+				readFileSync(join(directory, 'apps/web/src/lib/source.ts'), 'utf8'),
+				/fumadocs-mdx\/macro/
+			);
 			assert.match(
 				readFileSync(join(directory, 'packages/api/src/auth/index.ts'), 'utf8'),
 				/openAPIPlugin/
