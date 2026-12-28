@@ -1,5 +1,14 @@
 # @md-oss/object-storage
 
+## 1.0.2
+
+### Patch Changes
+
+- 5a5d472: force release a new version to verify verified publisher
+- Updated dependencies [5a5d472]
+  - @md-oss/common@1.0.2
+  - @md-oss/security@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes

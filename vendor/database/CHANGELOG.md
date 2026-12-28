@@ -1,5 +1,11 @@
 # @md-oss/database
 
+## 1.0.2
+
+### Patch Changes
+
+- 5a5d472: force release a new version to verify verified publisher
+
 ## 1.0.1
 
 ### Patch Changes
