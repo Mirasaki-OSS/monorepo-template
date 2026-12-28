@@ -13,3 +13,10 @@ The current `@changesets/format` package has been patched!
 
 The pnpm patch for `@changesets/format` fixes its Biome executable name. Remove
 the patch when upgrading to a release that includes the upstream fix.
+
+## Publishing recovery
+
+After a successful GitHub Packages release with no pending changesets, the release
+workflow also attempts npm publishing, including on later runs if npm was missed.
+To retry without waiting for another push, manually run the **Publish Package to
+NPM** workflow on a branch or tag pointing to the release commit.
