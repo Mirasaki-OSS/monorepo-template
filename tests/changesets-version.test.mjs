@@ -44,7 +44,7 @@ test('changeset version formats changelogs with Biome', () => {
 			JSON.stringify({
 				name: 'changeset-fixture',
 				private: true,
-				packageManager: 'pnpm@10.28.0',
+				packageManager: 'pnpm@12.31.0',
 			})
 		);
 		writeFileSync(

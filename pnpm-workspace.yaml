@@ -134,12 +134,28 @@ catalogs:
 
 enablePrePostScripts: true
 
-ignoredBuiltDependencies:
-  - core-js-pure
-
 injectWorkspacePackages: false
 
-onlyBuiltDependencies:
-  - esbuild
-  - lefthook
-  - sharp
+overrides:
+  "@better-auth/utils": 0.5.0
+
+patchedDependencies:
+  "@changesets/format@0.1.3": patches/@changesets__format@0.1.3.patch
+
+minimumReleaseAgeExclude:
+  - "@better-auth-ui/core@1.7.37"
+  - "@better-auth-ui/react@1.7.37"
+  - "@clack/core@1.6.1"
+  - "@clack/prompts@1.9.1"
+  - "@hookform/resolvers@7.0.37"
+  - "@tanstack/query-core@5.109.0"
+  - "@tanstack/react-query@5.109.0"
+  - glob@15.0.17
+  - shell-quote@1.12.1
+  - systeminformation@5.33.44
+
+allowBuilds:
+  cbor-extract: true
+  esbuild: true
+  lefthook: true
+  pnpm-update-catalogs: true
