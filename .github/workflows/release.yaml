@@ -60,8 +60,8 @@ jobs:
           pnpm exec tsx ./scripts/node/replace-scope.ts --scopeOld="@md-oss" --scopeNew="@mirasaki-oss" --paths="./package.json,./.changeset/*,./apps,./packages,./vendor"
 
       - name: Install dependencies
-        # Note: Using `--no-frozen-lockfile` here to allow updating lockfile for Github scope change
-        run: pnpm install -w --no-frozen-lockfile --filter={./vendor/*}
+        # Refresh every workspace importer after changing the package scope.
+        run: pnpm install --no-frozen-lockfile
 
       - name: Sync license files
         run: pnpm tsx ./scripts/node/sync-licenses.ts

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { syncPackageExports } from '../vendor/scripts/src/sync-package-exports.ts';
 
 import './changesets-version.test.mjs';
+import './release-lockfile.test.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
