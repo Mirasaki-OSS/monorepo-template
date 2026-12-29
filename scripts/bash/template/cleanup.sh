@@ -88,7 +88,7 @@ else
   log_info "No publish scripts found in workspace root package.json"
 fi
 
-# Drop the template test runner when no root-level tests remain.
+# Drop the template test runners when no root-level tests remain
 if ! find "$PROJECT_ROOT/tests" -maxdepth 1 -name '*.test.mjs' -type f -print -quit 2>/dev/null | grep -q .; then
   node - "$PROJECT_ROOT/package.json" <<'NODE'
 const fs = require('node:fs');
