@@ -65,7 +65,7 @@ fi
 # Regenerate lockfile after all manifest changes are finalized.
 log_info "Regenerating package lockfile..."
 cd "$(get_project_root)" || fail "Failed to change to project root"
-pnpm install --lockfile-only --ignore-scripts
+node "$(get_project_root)/scripts/bash/template/regenerate-lockfile.mjs"
 
 # Keep old catalog entries until pnpm has refreshed the template lockfile.
 node "$(get_project_root)/scripts/bash/template/prune-catalog.mjs" "$(get_project_root)" "$PRESERVE_DOCS"

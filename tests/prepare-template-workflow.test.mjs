@@ -75,6 +75,7 @@ function prepareFixture(
 			'scripts/node/configure-template-docs.mjs',
 			'scripts/node/configure-template-cms.mjs',
 			'scripts/bash/template/prune-catalog.mjs',
+			'scripts/bash/template/regenerate-lockfile.mjs',
 			'scripts/bash/template/no-docs-home-layout.txt',
 			'apps/cms/README.md',
 			'apps/cms/src/collections/users.ts',
@@ -152,7 +153,7 @@ exit 0
 		});
 		assert.deepEqual(
 			readFileSync(join(directory, 'pnpm-calls'), 'utf8').trim().split('\n'),
-			['remove', 'install']
+			['install']
 		);
 		verify(directory);
 	} finally {
@@ -216,6 +217,175 @@ function cleanupTestScript(testScript, retainRootTest = false) {
 }
 
 describe('prepare-template workflow', () => {
+	it('removes unused patches while retaining a patched transitive dependency', () => {
+		const directory = mkdtempSync(join(tmpdir(), 'template-patch-test-'));
+		try {
+			for (const path of [
+				'apps/app',
+				'package-source',
+				'patches',
+				'test-bin',
+			]) {
+				mkdirSync(join(directory, path), { recursive: true });
+			}
+			const patch =
+				'diff --git a/index.js b/index.js\n--- a/index.js\n+++ b/index.js\n@@ -1 +1 @@\n-export default 1;\n+export default 2;\n';
+			writeFileSync(join(directory, 'patches/shared.patch'), patch);
+			writeFileSync(join(directory, 'patches/unused.patch'), patch);
+			writeFileSync(
+				join(directory, 'package-source/package.json'),
+				JSON.stringify({
+					name: 'retained-patch',
+					version: '1.0.0',
+					scripts: {
+						postinstall:
+							"node -e \"require('node:fs').writeFileSync('postinstall-ran', '')\"",
+					},
+				})
+			);
+			writeFileSync(
+				join(directory, 'package-source/index.js'),
+				'export default 1;\n'
+			);
+			execFileSync(
+				'npm',
+				['pack', '--silent', '--pack-destination', directory],
+				{
+					cwd: join(directory, 'package-source'),
+					stdio: 'pipe',
+				}
+			);
+			writeFileSync(
+				join(directory, 'package.json'),
+				JSON.stringify({
+					name: 'template-patch-test',
+					private: true,
+					packageManager: 'pnpm@12.31.0',
+					scripts: {
+						postinstall:
+							"node -e \"require('node:fs').writeFileSync('postinstall-ran', '')\"",
+					},
+				})
+			);
+			writeFileSync(
+				join(directory, 'apps/app/package.json'),
+				JSON.stringify({
+					name: 'test-app',
+					version: '1.0.0',
+					dependencies: {
+						'retained-patch': 'file:../../retained-patch-1.0.0.tgz',
+					},
+				})
+			);
+			writeFileSync(
+				join(directory, 'pnpm-workspace.yaml'),
+				'packages:\n  - apps/*\npatchedDependencies:\n  "retained-patch@1.0.0": patches/shared.patch\n  "unused-a@^1.0.0": patches/shared.patch\n  "unused-b@>=1.0.0 <2.0.0": patches/unused.patch\n'
+			);
+			const probe = spawnSync('pnpm', ['--version'], { encoding: 'utf8' });
+			if (probe.error?.code === 'ENOENT') {
+				const shim = join(directory, 'test-bin/pnpm');
+				writeFileSync(shim, '#!/bin/sh\nexec corepack pnpm "$@"\n');
+				chmodSync(shim, 0o755);
+			}
+			const env = {
+				...process.env,
+				CI: 'true',
+				COREPACK_ENABLE_NETWORK: '0',
+				npm_config_offline: 'true',
+				PATH: `${join(directory, 'test-bin')}:${process.env.PATH}`,
+			};
+			execFileSync(
+				'pnpm',
+				[
+					'install',
+					'--lockfile-only',
+					'--offline',
+					'--ignore-scripts',
+					'--config.allowUnusedPatches=true',
+				],
+				{ cwd: directory, env, stdio: 'pipe' }
+			);
+			execFileSync(
+				process.execPath,
+				[join(root, 'scripts/bash/template/regenerate-lockfile.mjs')],
+				{
+					cwd: directory,
+					env,
+					stdio: 'pipe',
+				}
+			);
+			const workspace = readFileSync(
+				join(directory, 'pnpm-workspace.yaml'),
+				'utf8'
+			);
+			assert.match(workspace, /retained-patch@1\.0\.0/);
+			assert.doesNotMatch(workspace, /unused-[ab]@/);
+			assert.ok(existsSync(join(directory, 'patches/shared.patch')));
+			assert.equal(existsSync(join(directory, 'patches/unused.patch')), false);
+			assert.equal(
+				existsSync(
+					join(
+						directory,
+						'apps/app/node_modules/retained-patch/postinstall-ran'
+					)
+				),
+				false
+			);
+			assert.equal(existsSync(join(directory, 'postinstall-ran')), false);
+			assert.match(
+				readFileSync(join(directory, 'pnpm-lock.yaml'), 'utf8'),
+				/retained-patch-1\.0\.0\.tgz\(patch_hash=/
+			);
+			execFileSync(
+				'pnpm',
+				[
+					'install',
+					'--lockfile-only',
+					'--offline',
+					'--ignore-scripts',
+					'--frozen-lockfile',
+				],
+				{
+					cwd: directory,
+					env,
+					stdio: 'pipe',
+				}
+			);
+		} finally {
+			rmSync(directory, { recursive: true, force: true });
+		}
+	});
+
+	it('surfaces unrelated pnpm errors without removing patches', () => {
+		const directory = mkdtempSync(join(tmpdir(), 'template-pnpm-error-'));
+		try {
+			const pnpm = join(directory, 'pnpm');
+			writeFileSync(
+				pnpm,
+				`#!/bin/sh
+printf '%s\\n' "$1" >> calls
+echo '{"level":"error","code":"ERR_PNPM_FETCH_404","message":"Package not found"}' >&2
+exit 1
+`
+			);
+			chmodSync(pnpm, 0o755);
+			const result = spawnSync(
+				process.execPath,
+				[join(root, 'scripts/bash/template/regenerate-lockfile.mjs')],
+				{
+					cwd: directory,
+					encoding: 'utf8',
+					env: { ...process.env, PATH: `${directory}:${process.env.PATH}` },
+				}
+			);
+			assert.notEqual(result.status, 0);
+			assert.match(result.stderr, /Package not found/);
+			assert.equal(readFileSync(join(directory, 'calls'), 'utf8'), 'install\n');
+		} finally {
+			rmSync(directory, { recursive: true, force: true });
+		}
+	});
+
 	it('removes only the template test runner when no root tests remain', () => {
 		for (const script of [
 			'turbo run test; tsx --test tests/*.test.mjs',

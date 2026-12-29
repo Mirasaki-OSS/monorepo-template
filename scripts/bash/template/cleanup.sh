@@ -65,7 +65,15 @@ fi
 # Remove @changesets/cli from workspace root dependencies
 if grep -q '"@changesets/cli"' "$PROJECT_ROOT/package.json"; then
   log_section "Removing @changesets/cli from workspace root dependencies"
-  pnpm remove @changesets/cli --workspace-root
+  node - "$PROJECT_ROOT/package.json" <<'NODE'
+const fs = require('node:fs');
+const path = process.argv[2];
+const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
+for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+  if (pkg[field]) delete pkg[field]['@changesets/cli'];
+}
+fs.writeFileSync(path, `${JSON.stringify(pkg, null, '\t')}\n`);
+NODE
   log_success "@changesets/cli removed from workspace root dependencies"
 else
   log_info "@changesets/cli not found in workspace root dependencies"
