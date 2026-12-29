@@ -38,3 +38,6 @@ sandbox
 
 # Redis
 dump.rdb
+
+# Biome
+/checks.log
